@@ -12,8 +12,11 @@ server/config/*.bak*
 *.bak-*
 
 # 大体积产物与第三方工具链
-/work/
-/dist/
+# 仅保留客户端反编译源码与美术资源，其余逆向中间产物仍在本地
+/work/*
+!/work/decompiled/
+!/work/res/
+/dist/*
 /server_backup_*/
 /采集数据*/
 /tools/bin/
@@ -21,6 +24,11 @@ server/config/*.bak*
 *.apk
 *.idsig
 *.zip
+
+# 客户端发行包
+!/dist/zjh-ui-v3-signed.apk
+!/dist/zjh-ui-v3-signed.apk.idsig
+!/dist/zjh-2.1-offline.apk
 
 # 签名密钥与临时文件
 *.keystore

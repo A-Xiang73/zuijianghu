@@ -1,0 +1,6 @@
+work/res/** -text
+work/decompiled/** -text
+*.apk binary
+*.idsig binary
+*.png binary
+*.dex binary
