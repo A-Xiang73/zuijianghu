@@ -1,0 +1,53 @@
+"""兼容转发：实现已迁到 `game/world/models.py`（PLAN §6.2）。"""
+
+from __future__ import annotations
+
+from game.world.models import (  # noqa: F401
+    _SKILLS,
+    next_exp,
+    _slot_images,
+    write_anim,
+    write_role_info,
+    _default_looks,
+    create_template_payload,
+    join_game_payload,
+    join_error_payload,
+    init_constant_payload,
+    system_set_payload,
+    skill_payload,
+    keymap_payload,
+    empty_bag_payload,
+    quest_list_payload,
+    scene_payload,
+    scene_ready_payload,
+    sprite_view_npc_payload,
+    sprite_view_self_payload,
+    property_stats,
+    role_property_payload,
+    decode_move,
+)
+
+__all__ = [
+    "_SKILLS",
+    "next_exp",
+    "_slot_images",
+    "write_anim",
+    "write_role_info",
+    "_default_looks",
+    "create_template_payload",
+    "join_game_payload",
+    "join_error_payload",
+    "init_constant_payload",
+    "system_set_payload",
+    "skill_payload",
+    "keymap_payload",
+    "empty_bag_payload",
+    "quest_list_payload",
+    "scene_payload",
+    "scene_ready_payload",
+    "sprite_view_npc_payload",
+    "sprite_view_self_payload",
+    "property_stats",
+    "role_property_payload",
+    "decode_move",
+]

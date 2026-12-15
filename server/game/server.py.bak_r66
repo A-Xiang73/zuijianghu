@@ -1,0 +1,477 @@
+"""游戏服：登录 / 角色列表 / 建角 / 进服初始化 / 进场景 / NPC / 移动 / 传送."""
+
+from __future__ import annotations
+
+import logging
+import socketserver
+import threading
+import time
+
+from core.session import HEARTBEAT_CMD, HEARTBEAT_PAYLOAD, heartbeat_interval
+from game.handlers import (
+    activity,
+    combat,
+    inventory,
+    login_role,
+    quest_npc,
+    quick_use,
+    scene_move,
+)
+from game.world.scene_manager import SCENE_NPCS, scene_npc_id
+from game.router import resolve
+
+from zjh import quests
+from game.world.combat_engine import (
+    after_fight_payload,
+    despawn_payload,
+    hpmp_payload,
+    reward_payload,
+    skill_result_payload,
+)
+from zjh.constants import (
+    DEFAULT_MAP_NAME,
+    DEFAULT_OBJ_ID,
+    DEFAULT_SCENE_ID,
+    JOBS,
+    MAX_ROLES,
+    valid_looks,
+)
+from zjh.inventory import (
+    BAG_DRUG,
+    BAG_MATERIAL,
+    BAG_MISC,
+    BAG_OUTFIT,
+    BAG_QUEST,
+    MAX_BAG_SLOTS,
+    bag_payload,
+    change_outfit_error_payload,
+    change_outfit_payload,
+    heal_amount,
+    item_from_config,
+    npc_talk_payload,
+    remove_goods_confirm_payload,
+    remove_goods_done_payload,
+    remove_goods_error_payload,
+    update_goods_payload,
+)
+from zjh.npc_conf import CONF as NPC_CONF
+from zjh.menus import function_state_payload
+from core.buffer import Reader, Writer
+from core.framing import build_game_response, read_frame
+from zjh.resource import build_update_res_frames, resolve_res_root
+from game.world.models import (
+    create_template_payload,
+    decode_move,
+    init_constant_payload,
+    join_error_payload,
+    join_game_payload,
+    keymap_payload,
+    next_exp,
+    role_property_payload,
+    scene_payload,
+    scene_ready_payload,
+    skill_payload,
+    sprite_move_payload,
+    sprite_view_npc_payload,
+    sprite_view_self_payload,
+    system_set_payload,
+    write_role_info,
+    MonsterManager,
+)
+
+log = logging.getLogger("zjh.game")
+
+class GameHandler(socketserver.BaseRequestHandler):
+    def handle(self) -> None:
+        peer = self.client_address
+        log.info("game connect %s:%s", *peer)
+        self.uid: int | None = None
+        self.role_id: int | None = None
+        self.scene_id: int = DEFAULT_SCENE_ID
+        self.x: int = 100
+        self.y: int = 100
+        self.talk_npc_id: int = 0
+        self._last_action_echo: float = 0.0
+        # 复活保护截止时间（time.monotonic）；期间怪物不索敌/不攻击。
+        self.invuln_until: float = 0.0
+        # 心跳线程与收包线程会同时写同一个 socket，必须串行化
+        self._send_lock = threading.Lock()
+        self._hb_stop = threading.Event()
+        self._hb_thread: threading.Thread | None = None
+        self.server.register_handler(self)  # type: ignore[attr-defined]
+        try:
+            while True:
+                body = read_frame(self.request)
+                if body is None:
+                    break
+                if len(body) < 4 or body[0] != 0xFD:
+                    log.warning("unexpected game frame: %s", body.hex())
+                    continue
+                server_id = body[1]
+                cmd = (body[2] << 8) | body[3]
+                payload = body[4:]
+                # 516 (SPRITE_ACTION) 在客户端进服后会以每帧级别重发，逐条 INFO 会把日志打爆
+                if cmd == 516:
+                    log.debug("game cmd=516 len=%d %s", len(payload), payload.hex())
+                else:
+                    log.info("game cmd=%d sid=%d len=%d %s", cmd, server_id, len(payload), payload.hex())
+                self.dispatch(cmd, payload)
+        except Exception:
+            log.exception("game handler error")
+        finally:
+            self._hb_stop.set()
+            if self.role_id:
+                self.server.monsters.clear_aggro_for(self.role_id)  # type: ignore[attr-defined]
+            self.server.unregister_handler(self)  # type: ignore[attr-defined]
+            log.info("game disconnect %s:%s", *peer)
+
+    # ---------- io ----------
+
+    def send(self, cmd: int, payload: bytes = b"") -> None:
+        with self._send_lock:
+            self.request.sendall(build_game_response(cmd, payload))
+
+    def start_heartbeat(self) -> None:
+        """§2.3-5：每 25–30s 下发 Cmd 1 ACK，防止客户端 70s 空闲超时断线.
+
+        客户端 processACKMessage 只读 1 字节；上行 ACK 由它自己回发，服务端
+        的 on_ack 直接忽略。间隔可用 cfg["heartbeat_seconds"] 覆盖，<=0 关闭。
+        """
+        if self._hb_thread is not None:
+            return
+        interval = heartbeat_interval(getattr(self.server, "cfg", None))
+        if interval <= 0:
+            return
+
+        def loop() -> None:
+            while not self._hb_stop.wait(interval):
+                try:
+                    self.send(HEARTBEAT_CMD, HEARTBEAT_PAYLOAD)
+                except OSError:
+                    break
+
+        self._hb_thread = threading.Thread(
+            target=loop, daemon=True, name="game-heartbeat"
+        )
+        self._hb_thread.start()
+
+    @property
+    def store(self):
+        return self.server.store  # type: ignore[attr-defined]
+
+    @property
+    def scenes(self):
+        return getattr(self.server, "scenes", None)
+
+    def map_name(self, scene_id: int) -> str:
+        if self.scenes is None:
+            return DEFAULT_MAP_NAME
+        return self.scenes.name(scene_id)
+
+    # ---------- dispatch ----------
+
+    def dispatch(self, cmd: int, payload: bytes) -> None:
+        # §6.2：命令表集中在 game/router.py
+        handler = resolve(self, cmd)
+        if handler is None:
+            log.info("game unhandled cmd=%d payload=%s", cmd, payload.hex())
+            return
+        handler(payload)
+
+    # ---------- M2 ----------
+
+    def on_login(self, payload: bytes) -> None:
+        return login_role.on_login(self, payload)
+
+    def on_role_list(self, payload: bytes) -> None:
+        return login_role.on_role_list(self, payload)
+
+    def on_delete_role(self, payload: bytes) -> None:
+        return login_role.on_delete_role(self, payload)
+
+    def on_role_template(self, payload: bytes) -> None:
+        return login_role.on_role_template(self, payload)
+
+    def on_create_role(self, payload: bytes) -> None:
+        return login_role.on_create_role(self, payload)
+
+    def on_join_game(self, payload: bytes) -> None:
+        return login_role.on_join_game(self, payload)
+
+    def on_scene_ready(self, payload: bytes) -> None:
+        return scene_move.on_scene_ready(self, payload)
+
+    def on_boss_skills(self, payload: bytes) -> None:
+        return combat.on_boss_skills(self, payload)
+
+    def push_self_sprite(self) -> None:
+        return scene_move.push_self_sprite(self)
+
+    def push_scene_npcs(self) -> None:
+        return scene_move.push_scene_npcs(self)
+
+    def push_npcs(self) -> None:
+        return scene_move.push_npcs(self)
+
+    def bag_item(self, bag_type: int, slot: int) -> dict | None:
+        return inventory.bag_item(self, bag_type, slot)
+
+    def quest_list(self) -> bytes:
+        return quest_npc.quest_list(self)
+
+    def on_move(self, payload: bytes) -> None:
+        return scene_move.on_move(self, payload)
+
+    def on_property(self, payload: bytes) -> None:
+        return scene_move.on_property(self, payload)
+
+    def on_transfer(self, payload: bytes) -> None:
+        return scene_move.on_transfer(self, payload)
+
+    def on_skill_lead(self, payload: bytes) -> None:
+        return combat.on_skill_lead(self, payload)
+
+    def on_use_drug(self, payload: bytes) -> None:
+        return inventory.on_use_drug(self, payload)
+
+    def on_sprite_skill(self, payload: bytes) -> None:
+        return combat.on_sprite_skill(self, payload)
+
+    def on_change_quick_use(self, payload: bytes) -> None:
+        return quick_use.on_change_quick_use(self, payload)
+
+    def on_monster_killed(self, monster, role) -> None:
+        return combat.on_monster_killed(self, monster, role)
+
+    def advance_quest(self) -> None:
+        return quest_npc.advance_quest(self)
+
+    def on_relive(self, payload: bytes) -> None:
+        return combat.on_relive(self, payload)
+
+    def on_npc_func_list(self, payload: bytes) -> None:
+        return quest_npc.on_npc_func_list(self, payload)
+
+    def on_quest_details(self, payload: bytes) -> None:
+        return quest_npc.on_quest_details(self, payload)
+
+    def on_quest_talk(self, payload: bytes) -> None:
+        return quest_npc.on_quest_talk(self, payload)
+
+    def on_accept_quest(self, payload: bytes) -> None:
+        return quest_npc.on_accept_quest(self, payload)
+
+    def on_deliver_quest(self, payload: bytes) -> None:
+        return quest_npc.on_deliver_quest(self, payload)
+
+    def on_quest_list(self, payload: bytes) -> None:
+        return quest_npc.on_quest_list(self, payload)
+
+    def on_change_outfit(self, payload: bytes) -> None:
+        return inventory.on_change_outfit(self, payload)
+
+    def on_remove_goods(self, payload: bytes) -> None:
+        return inventory.on_remove_goods(self, payload)
+
+    def on_npc_talk(self, payload: bytes) -> None:
+        return quest_npc.on_npc_talk(self, payload)
+
+    def on_remove_quest(self, payload: bytes) -> None:
+        return quest_npc.on_remove_quest(self, payload)
+
+    def on_quit(self, payload: bytes) -> None:
+        return login_role.on_quit(self, payload)
+
+    def on_ack(self, payload: bytes) -> None:
+        return login_role.on_ack(self, payload)
+
+    def on_sprite_action(self, payload: bytes) -> None:
+        return scene_move.on_sprite_action(self, payload)
+
+    def on_ignore(self, payload: bytes) -> None:
+        return
+
+    def on_update_res(self, payload: bytes) -> None:
+        return scene_move.on_update_res(self, payload)
+
+    def on_first_recharge(self, payload: bytes) -> None:
+        return activity.on_first_recharge(self, payload)
+
+    def on_recharge_favorable(self, payload: bytes) -> None:
+        return activity.on_recharge_favorable(self, payload)
+
+    def on_recharge_activity_list(self, payload: bytes) -> None:
+        return activity.on_recharge_activity_list(self, payload)
+
+    def on_first_recharge_flag(self, payload: bytes) -> None:
+        return activity.on_first_recharge_flag(self, payload)
+
+    def on_goods_pay_menu(self, payload: bytes) -> None:
+        return activity.on_goods_pay_menu(self, payload)
+
+    def on_goods_detail(self, payload: bytes) -> None:
+        return activity.on_goods_detail(self, payload)
+
+    def on_star_deal(self, payload: bytes) -> None:
+        return activity.on_star_deal(self, payload)
+
+    def on_npc_lead(self, payload: bytes) -> None:
+        return quest_npc.on_npc_lead(self, payload)
+
+    def on_quest_quick_lead(self, payload: bytes) -> None:
+        return quest_npc.on_quest_quick_lead(self, payload)
+
+    def on_npc_trade_list(self, payload: bytes) -> None:
+        return quest_npc.on_npc_trade_list(self, payload)
+
+    def on_npc_buy(self, payload: bytes) -> None:
+        return quest_npc.on_npc_buy(self, payload)
+
+    def on_npc_sale(self, payload: bytes) -> None:
+        return quest_npc.on_npc_sale(self, payload)
+
+    def on_chat(self, payload: bytes) -> None:
+        return activity.on_chat(self, payload)
+
+    def on_attr_title(self, payload: bytes) -> None:
+        return activity.on_attr_title(self, payload)
+
+    def on_friends_list(self, payload: bytes) -> None:
+        return activity.on_friends_list(self, payload)
+
+    def on_activity_menu(self, payload: bytes) -> None:
+        return activity.on_activity_menu(self, payload)
+
+    def on_ranking_menu(self, payload: bytes) -> None:
+        return activity.on_ranking_menu(self, payload)
+
+
+
+class GameServer(socketserver.ThreadingTCPServer):
+    allow_reuse_address = True
+    daemon_threads = True
+
+    def __init__(self, addr, handler, cfg, store, scenes=None, monsters=None):
+        super().__init__(addr, handler)
+        self.cfg = cfg
+        self.store = store
+        self.scenes = scenes
+        self.monsters = monsters or MonsterManager(
+            respawn_seconds=float((cfg or {}).get("respawn_seconds", 8.0))
+        )
+        self.monster_ai = bool((cfg or {}).get("monster_ai", False))
+        self.scene_extras = bool((cfg or {}).get("scene_extras", False))
+        self._handlers: set = set()
+        self._handlers_lock = threading.Lock()
+        self._stop = threading.Event()
+        self._respawn_thread = threading.Thread(
+            target=self._respawn_loop, daemon=True, name="respawn"
+        )
+        self._respawn_thread.start()
+
+    # ---------- handler registry ----------
+
+    def register_handler(self, handler) -> None:
+        with self._handlers_lock:
+            self._handlers.add(handler)
+
+    def unregister_handler(self, handler) -> None:
+        with self._handlers_lock:
+            self._handlers.discard(handler)
+
+    def broadcast_scene(self, scene_id: int, cmd: int, payload: bytes) -> None:
+        with self._handlers_lock:
+            targets = [h for h in self._handlers if getattr(h, "scene_id", None) == scene_id]
+        for handler in targets:
+            try:
+                handler.send(cmd, payload)
+            except OSError:
+                self.unregister_handler(handler)
+
+    def broadcast_all(self, cmd: int, payload: bytes) -> None:
+        with self._handlers_lock:
+            targets = [h for h in self._handlers if getattr(h, "role_id", None)]
+        for handler in targets:
+            try:
+                handler.send(cmd, payload)
+            except OSError:
+                self.unregister_handler(handler)
+
+    def _step_monster_ai(self) -> None:
+        with self._handlers_lock:
+            handlers = [h for h in self._handlers if getattr(h, "role_id", None)]
+        players_by_scene: dict[int, dict[int, tuple[int, int]]] = {}
+        by_role: dict[int, GameHandler] = {}
+        protected: set[int] = set()
+        now = time.monotonic()
+        for h in handlers:
+            rid = int(h.role_id)
+            role = self.store.role(rid)
+            if role is None or int(role["hp"]) <= 0:
+                continue
+            # 复活保护期：仍上报坐标以保住仇恨，但不参与索敌/被反击，
+            # 否则无敌 6 秒内一出手怪就判定"目标消失"而脱战回满血。
+            if now < getattr(h, "invuln_until", 0.0):
+                protected.add(rid)
+            players_by_scene.setdefault(int(h.scene_id), {})[rid] = (int(h.x), int(h.y))
+            by_role[rid] = h
+        # 没有在线玩家时也要推进一次：让已加载场景的怪自己走回出生点并回满血。
+        # step_ai 对空场景只做归位/回血，不索敌、不巡逻。
+        events = self.monsters.step_ai(players_by_scene, self.scenes, protected)
+        for ev in events:
+            m = ev["monster"]
+            kind = ev["kind"]
+            if kind == "move":
+                self.broadcast_scene(
+                    m.scene_id,
+                    133,
+                    sprite_move_payload(
+                        m.sprite_id, 2, ev["x"], ev["y"],
+                        move_type=0, dir_byte=ev.get("dir", 2),
+                    ),
+                )
+            elif kind == "heal":
+                self.broadcast_scene(
+                    m.scene_id, 140, hpmp_payload(m.sprite_id, 2, m.hp, 0),
+                )
+            elif kind == "attack":
+                target = by_role.get(int(ev["role_id"]))
+                if target is not None and int(target.scene_id) == int(m.scene_id):
+                    try:
+                        combat.apply_monster_counterattack(target, m, ev.get("dir", 2))
+                    except OSError:
+                        self.unregister_handler(target)
+
+    def _respawn_loop(self) -> None:
+        while not self._stop.wait(0.2):
+            for monster in self.monsters.collect_respawns():
+                self.broadcast_scene(
+                    monster.scene_id,
+                    132,
+                    sprite_view_npc_payload(
+                        monster.sprite_id, monster.name, monster.x, monster.y,
+                        obj_id=monster.obj_id, hp=monster.hp,
+                        max_hp=monster.max_hp, speed=monster.speed,
+                        grade=monster.grade, can_hit=1,
+                    ),
+                )
+            if self.monster_ai:
+                try:
+                    self._step_monster_ai()
+                except Exception:
+                    log.exception("monster ai tick error")
+            # 调试期热改 NPC 外形：npcs.json 存盘后无需走位/重登，本循环直接重推 Cmd 132
+            if NPC_CONF.reload_if_changed():
+                with self._handlers_lock:
+                    targets = list(self._handlers)
+                for handler in targets:
+                    if not getattr(handler, "role_id", None):
+                        continue
+                    try:
+                        handler.push_npcs()
+                    except OSError:
+                        self.unregister_handler(handler)
+
+    def server_close(self) -> None:
+        self._stop.set()
+        super().server_close()

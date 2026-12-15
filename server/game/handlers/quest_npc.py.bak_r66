@@ -1,0 +1,744 @@
+"""§6.2 game/handlers/quest_npc：NPC 分工、多任务链、商店与场景导航。
+
+覆盖协议：
+  - 任务：Cmd 118/119/120/121/122/123/124/125/42
+  - 闲聊/疗伤：Cmd 73
+  - 商店买卖：Cmd 75/74/76
+  - 地图与寻路：Cmd 9/8/504
+"""
+
+from __future__ import annotations
+
+import logging
+
+from core.buffer import Reader, Writer
+from game.world.combat_engine import hpmp_payload, reward_payload
+from game.world.models import next_exp, scene_payload, sprite_move_payload
+from game.world.scene_manager import SCENE_NPCS, scene_npc_id
+from zjh import quests
+from zjh.inventory import (
+    BAG_DRUG,
+    BAG_MATERIAL,
+    BAG_MISC,
+    BAG_OUTFIT,
+    BAG_QUEST,
+    item_from_config,
+    npc_talk_payload,
+    update_goods_payload,
+    write_goods,
+)
+from zjh.npc_conf import CONF as NPC_CONF
+
+log = logging.getLogger("zjh.game.quest_npc")
+
+# NPC 商店在售物品（对应 server/config/items.json）
+SHOP_GOODS_BY_NPC: dict[str, tuple[int, ...]] = {
+    "药师": (100001, 100002, 100003),
+    "杂货商人": (100001, 100002, 100003),
+}
+DEFAULT_SHOP_GOODS: tuple[int, ...] = (100001, 100002, 100003)
+
+# 按 NPC 名称定义欢迎语、功能按钮（fid 见 GameScreen.npcFunctionActionByDialog:5990-6002）与闲聊台词
+NPC_PROFILES: dict[str, dict] = {
+    "村口守卫": {
+        "welcome": "少侠，村外山贼流寇频频滋扰，可愿助村中一臂之力？",
+        "funcs": [(0, 7, "交谈")],
+        "talk": [
+            ("问候", "村口守卫：初入江湖切莫轻敌，可先接取主线任务历练一番。"),
+            ("村情", "村外有山贼、流寇、雪狼与赤蝎出没，击败后可回我这里领赏。"),
+        ],
+    },
+    "杂货商人": {
+        "welcome": "客官里边请！丹药补给一应俱全，也可回收多余杂物。",
+        "funcs": [(0, 12, "杂货铺"), (0, 7, "交谈")],
+        "talk": [
+            ("买卖", "杂货商人：小店常备金创药、补气散与回春丹，点【杂货铺】即可选购。"),
+            ("打听", "听说药师那边也有上好灵药，受伤了找江湖郎中还能免费调理呢。"),
+        ],
+    },
+    "药师": {
+        "welcome": "老夫潜心炼药数十年，金创药、补气散、回春丹皆是上乘灵药。",
+        "funcs": [(0, 10, "购买药品"), (0, 7, "交谈")],
+        "talk": [
+            ("炼药", "药师：行走江湖，包里常备几瓶金创药和补气散总归安心。"),
+            ("指点", "打开背包选中药品即可快速恢复气血或内力。"),
+        ],
+    },
+    "江湖郎中": {
+        "welcome": "医者仁心，少侠若有外伤内耗，点【免费疗伤】即可调理气血！",
+        "funcs": [(0, 7, "免费疗伤")],
+        "talk": [
+            ("诊脉", "江湖郎中：已为少侠运功调理，气血内力皆已充盈！"),
+            ("委托", "近来毒虫猛兽横行，若有余力不妨顺手替乡亲除去隐患。"),
+        ],
+    },
+    "鹤渡镇捕快": {
+        "welcome": "鹤渡镇捕快：镇外山道不太平，少侠可愿助我清剿匪患？",
+        "funcs": [(0, 7, "交谈")],
+        "talk": [
+            ("镇情", "捕快：近来流寇常在山道设伏，行商都不敢走夜路了。"),
+            ("提醒", "出镇往东便是五毒山，毒虫凶猛，记得备足金创药。"),
+        ],
+    },
+    "五毒山猎户": {
+        "welcome": "五毒山猎户：山里毒虫成群，少侠若无要事莫要深入。",
+        "funcs": [(0, 7, "交谈")],
+        "talk": [
+            ("山情", "猎户：五毒山瘴气重，毒蛛与赤蝎最爱藏在草丛里。"),
+            ("谢意", "猎户：多谢少侠出手，往后上山采药总算安心些。"),
+        ],
+    },
+    "襄阳城守备": {
+        "welcome": "襄阳城守备：城外流寇聚集，军务繁忙，少侠可否援手？",
+        "funcs": [(0, 7, "交谈")],
+        "talk": [
+            ("军情", "守备：寂静岭方向流寇越来越多，似有头目在背后串联。"),
+            ("城门", "守备：城西门外就是寂静岭，出城务必小心。"),
+        ],
+    },
+}
+
+
+def _scene_npc_entries(handler) -> list[tuple[int, str, int, int]]:
+    """返回当前场景静态 NPC 列表：[(npc_id, name, x, y), ...]."""
+    from game.handlers.scene_move import _resolve_scene_npcs
+
+    resolved = _resolve_scene_npcs(handler)
+    return [
+        (scene_npc_id(handler.scene_id, i), name, x, y)
+        for i, (x, y, name, _obj_id, _grade) in enumerate(resolved)
+    ]
+
+
+def _npc_name_by_id(handler, npc_id: int) -> str:
+    """按 npc_id 查 NPC 名称；跨场景旧 ID（如测试脚本用 1001 的 npc_id）按尾号回退。"""
+    for sid, name, _x, _y in _scene_npc_entries(handler):
+        if sid == int(npc_id):
+            return name
+    base = NPC_CONF.for_scene(handler.scene_id) or NPC_CONF.npcs or SCENE_NPCS
+    idx = (int(npc_id) - 900000) % 10
+    if 0 <= idx < len(base):
+        return str(base[idx][2])
+    return str(base[0][2]) if base else "村口守卫"
+
+
+def _npc_id_by_name(handler, npc_name: str) -> int:
+    for sid, name, _x, _y in _scene_npc_entries(handler):
+        if name == npc_name:
+            return sid
+    return scene_npc_id(handler.scene_id, 0)
+
+
+def _npc_pos_by_name(handler, npc_name: str) -> tuple[int, int]:
+    for _sid, name, x, y in _scene_npc_entries(handler):
+        if name == npc_name:
+            return x, y
+    return handler.x, handler.y
+
+
+def push_npc_flags(handler) -> None:
+    """当 scene_extras 开启时，下发 Cmd 119 实时刷新当前场景所有 NPC 头顶图标。"""
+    if not getattr(handler.server, "scene_extras", False) or not handler.role_id:
+        return
+    stored = handler.store.quests(handler.role_id)
+    updates = [
+        (sid, quests.npc_flags_for(name, stored))
+        for sid, name, _x, _y in _scene_npc_entries(handler)
+    ]
+    if updates:
+        handler.send(119, quests.npc_flag_change_payload(updates))
+
+
+def npc_lead_list_payload(handler) -> bytes:
+    """Cmd 9 NPC_LEAD_LIST_IN_SCENE_MESSAGE（GameWorld.java:5787-5852）.
+
+    填充客户端「功能 -> 当前地图」中的本场景 NPC 列表与坐标。
+    """
+    stored = handler.store.quests(handler.role_id) if handler.role_id else {}
+    entries = _scene_npc_entries(handler)
+    w = Writer()
+    w.u8(0)  # op = 0（新增/覆盖）
+    w.u8(len(entries))
+    for sid, name, x, y in entries:
+        flags = quests.npc_flags_for(name, stored)
+        w.i32(int(sid))
+        w.string(name)
+        w.i16(int(x))
+        w.i16(int(y))
+        w.u8(len(flags))
+        for fl in flags:
+            w.u8(int(fl) & 0xFF)
+        w.u8(0)  # quality
+    return w.data()
+
+
+# ---------- 任务列表 / 推进 / 接交 ----------
+
+
+def quest_list(handler) -> bytes:
+    if not handler.role_id:
+        return quests.quest_list_payload([])
+    stored = handler.store.quests(handler.role_id)
+    items: list[bytes] = []
+    # 已交任务也下发（state=2 客户端显示「已交过」），按进行中/已完成/已交排序。
+    # 旧实现把 state>=2 全过滤，新手三个任务交完后列表变成空白。
+    ordered = sorted(
+        stored.items(),
+        key=lambda kv: (2 if int(kv[1]["state"]) >= 2 else int(kv[1]["state"]), int(kv[0])),
+    )
+    for quest_id, entry in ordered[:20]:
+        q = quests.get_quest(quest_id)
+        npc_name = str(q["npc_name"]) if q else quests.QUEST_NPC_NAME
+        nx, ny = _npc_pos_by_name(handler, npc_name)
+        items.append(
+            quests.role_quest_payload(
+                quest_id,
+                int(entry["state"]),
+                int(entry["progress"]),
+                npc_name=npc_name,
+                npc_x=nx,
+                npc_y=ny,
+            )
+        )
+    return quests.quest_list_payload(items)
+
+
+def advance_quest(handler) -> None:
+    """击杀野怪后推进所有进行中(state==0)的击杀任务。"""
+    if not handler.role_id:
+        return
+    stored = handler.store.quests(handler.role_id)
+    completed_any = False
+    for quest_id in sorted(stored):
+        entry = stored[quest_id]
+        if int(entry["state"]) != 0:
+            continue
+        q = quests.get_quest(quest_id)
+        if q is None:
+            continue
+        total = int(q["total"])
+        progress = min(total, int(entry["progress"]) + 1)
+        state = 1 if progress >= total else 0
+        handler.store.quest_set(handler.role_id, quest_id, state, progress)
+        stored[quest_id] = {"state": state, "progress": progress}
+        npc_name = str(q["npc_name"])
+        npc_id = _npc_id_by_name(handler, npc_name)
+        flags = quests.npc_flags_for(npc_name, stored)
+        handler.send(
+            42,
+            quests.quest_update_payload(
+                quest_id, state, progress, npc_id, total=total, flags=flags,
+            ),
+        )
+        if state == 1:
+            completed_any = True
+    if completed_any:
+        push_npc_flags(handler)
+
+
+def on_npc_func_list(handler, payload: bytes) -> None:
+    """Cmd 120（C→S: int npcId；S→C: welcome + 5 组任务 + 功能表）."""
+    npc_id = 0
+    if len(payload) >= 4:
+        npc_id = int.from_bytes(payload[:4], "big", signed=True)
+    handler.talk_npc_id = npc_id
+    npc_name = _npc_name_by_id(handler, npc_id)
+    stored = handler.store.quests(handler.role_id) if handler.role_id else {}
+    groups = quests.npc_quest_groups(npc_name, stored)
+    profile = NPC_PROFILES.get(npc_name) or {
+        "welcome": f"{npc_name}：少侠有何贵干？",
+        "funcs": [(0, 7, "交谈")],
+    }
+    handler.send(
+        120,
+        quests.npc_func_list_payload(
+            profile["welcome"], groups, funcs=list(profile["funcs"]),
+        ),
+    )
+
+
+def on_quest_details(handler, payload: bytes) -> None:
+    """Cmd 118：任务详情，或 MainlineTaskList 可接任务列表请求（seq + byte 79）。"""
+    if len(payload) < 4:
+        return
+    quest_id = int.from_bytes(payload[:4], "big", signed=True)
+    if len(payload) >= 5 and payload[4] == 79:
+        stored = handler.store.quests(handler.role_id) if handler.role_id else {}
+        offers = quests.available_quests(stored)
+        handler.send(
+            118,
+            quests.mainline_offers_payload(quest_id, handler.role_id or 0, offers),
+        )
+        return
+    q = quests.get_quest(quest_id)
+    if q is None:
+        return
+    stored = handler.store.quests(handler.role_id).get(quest_id) if handler.role_id else None
+    state = int(stored["state"]) if stored else -1
+    progress = int(stored["progress"]) if stored else 0
+    # 2 = 可接, 0 = 可交, 3 = 进行中
+    get_or_give = 0 if state == 1 else (3 if state == 0 else 2)
+    handler.send(
+        118,
+        quests.npc_mission_des_payload(get_or_give, progress, quest_id=quest_id),
+    )
+
+
+def on_quest_talk(handler, payload: bytes) -> None:
+    """Cmd 121：NPC 任务对话。"""
+    npc_name = _npc_name_by_id(handler, handler.talk_npc_id)
+    stored = handler.store.quests(handler.role_id) if handler.role_id else {}
+    target_q = None
+    for q in quests.all_quests():
+        if q.get("npc_name") == npc_name:
+            entry = stored.get(int(q["id"]))
+            if entry is None and quests.is_quest_unlocked(q, stored):
+                target_q = (q, -1)
+                break
+            if entry is not None and int(entry["state"]) < 2:
+                target_q = (q, int(entry["state"]))
+                break
+    if target_q is not None:
+        q, st = target_q
+        if st == 0:
+            text = str(q.get("guide_text") or "目标就在附近，完成后回来领赏。")
+        elif st == 1:
+            text = str(q.get("deliver_text") or "干得漂亮，回来领赏吧。")
+        else:
+            text = str(q.get("accept_text") or "少侠可愿接下此委托？")
+    else:
+        text = f"{npc_name}：少侠行侠仗义，令人钦佩。"
+    flags = quests.npc_flags_for(npc_name, stored)
+    handler.send(121, quests.quest_talk_payload(text, handler.talk_npc_id, flags=flags))
+
+
+def on_accept_quest(handler, payload: bytes) -> None:
+    """Cmd 122（C→S: int questId；S→C: byte 0 + RoleQuest）."""
+    if len(payload) < 4 or not handler.role_id:
+        return
+    quest_id = int.from_bytes(payload[:4], "big", signed=True)
+    q = quests.get_quest(quest_id)
+    if q is None:
+        handler.send(122, quests.accept_payload(False, error="没有这个任务"))
+        return
+    stored = handler.store.quests(handler.role_id)
+    entry = stored.get(quest_id)
+    if entry is not None and int(entry["state"]) < 2:
+        handler.send(122, quests.accept_payload(False, error="已经接取该任务"))
+        return
+    if not quests.is_quest_unlocked(q, stored):
+        handler.send(122, quests.accept_payload(False, error="尚未完成前置任务"))
+        return
+    handler.store.quest_set(handler.role_id, quest_id, 0, 0)
+    npc_name = str(q["npc_name"])
+    nx, ny = _npc_pos_by_name(handler, npc_name)
+    handler.send(
+        122,
+        quests.accept_payload(
+            True,
+            quests.role_quest_payload(
+                quest_id, 0, 0, npc_name=npc_name, npc_x=nx, npc_y=ny,
+            ),
+        ),
+    )
+    push_npc_flags(handler)
+
+
+def on_deliver_quest(handler, payload: bytes) -> None:
+    """Cmd 123（C→S: int npcId, int questId, byte rewardIdx）."""
+    if len(payload) < 8 or not handler.role_id:
+        return
+    quest_id = int.from_bytes(payload[4:8], "big", signed=True)
+    q = quests.get_quest(quest_id)
+    stored = handler.store.quests(handler.role_id).get(quest_id)
+    if q is None or stored is None or int(stored["state"]) != 1:
+        handler.send(123, b"\x01")
+        return
+    role = handler.store.role(handler.role_id)
+    if role is None:
+        return
+    reward_exp = int(q.get("reward_exp", quests.QUEST_REWARD_EXP))
+    reward_money = int(q.get("reward_money", quests.QUEST_REWARD_MONEY))
+    total = int(q.get("total", quests.QUEST_TOTAL))
+
+    exp = int(role["exp"]) + reward_exp
+    money = int(role["money"]) + reward_money
+    grade = int(role["grade"])
+    max_hp, max_mp = int(role["max_hp"]), int(role["max_mp"])
+    hp, mp = int(role["hp"]), int(role["mp"])
+    levels = 0
+    while exp >= next_exp(grade):
+        grade += 1
+        levels += 1
+        max_hp += 20
+        max_mp += 10
+        hp, mp = max_hp, max_mp
+    handler.store.update_vitals(
+        handler.role_id,
+        hp=hp,
+        mp=mp,
+        exp=exp,
+        money=money,
+        grade=grade,
+        max_hp=max_hp,
+        max_mp=max_mp,
+    )
+    handler.store.quest_set(handler.role_id, quest_id, 2, total)
+    handler.send(123, quests.deliver_payload())
+    if levels:
+        handler.send(
+            139,
+            reward_payload(
+                money=money,
+                exp=exp,
+                grade=grade,
+                next_exp=next_exp(grade),
+                max_hp=max_hp,
+                max_mp=max_mp,
+            ),
+        )
+    else:
+        handler.send(139, reward_payload(money=money, exp=exp))
+    reward_item = q.get("reward_item") or {"item_id": 100001, "num": 2}
+    item = item_from_config(
+        int(reward_item.get("item_id", 100001)),
+        num=int(reward_item.get("num", 2)),
+    )
+    bag_type = int(item.get("type", BAG_DRUG))
+    slot, new_slot = handler.store.bag_add(handler.role_id, bag_type, item)
+    if slot >= 0:
+        stored_item = handler.bag_item(bag_type, slot) or item
+        if new_slot:
+            payload_op = {"op": 0, "slot": slot, "item": stored_item}
+        else:
+            payload_op = {
+                "op": 1,
+                "bag_type": bag_type,
+                "slot": slot,
+                "num": int(stored_item.get("num", 1)),
+            }
+        handler.send(68, update_goods_payload([payload_op]))
+    push_npc_flags(handler)
+
+
+def on_quest_list(handler, payload: bytes) -> None:
+    """Cmd 125 全量任务列表."""
+    handler.send(125, handler.quest_list())
+
+
+def on_npc_talk(handler, payload: bytes) -> None:
+    """Cmd 73 NPC 闲聊（江湖郎中附带免费回满血蓝）。"""
+    npc_id = 0
+    if len(payload) >= 4:
+        npc_id = int.from_bytes(payload[:4], "big", signed=True)
+    handler.talk_npc_id = npc_id
+    name = _npc_name_by_id(handler, npc_id)
+    if name == "江湖郎中" and handler.role_id:
+        role = handler.store.role(handler.role_id)
+        if role is not None:
+            max_hp, max_mp = int(role["max_hp"]), int(role["max_mp"])
+            if int(role["hp"]) < max_hp or int(role["mp"]) < max_mp:
+                handler.store.update_vitals(handler.role_id, hp=max_hp, mp=max_mp)
+                handler.send(140, hpmp_payload(handler.role_id, 3, max_hp, max_mp))
+    profile = NPC_PROFILES.get(name)
+    if profile and profile.get("talk"):
+        pairs = list(profile["talk"])
+    else:
+        pairs = [
+            ("问候", f"{name}：少侠远道而来，一路辛苦。" if npc_id else "少侠远道而来，一路辛苦。"),
+            ("打听", "近来村外山贼出没，行路还须当心。"),
+        ]
+    handler.send(73, npc_talk_payload(pairs))
+
+
+def on_remove_quest(handler, payload: bytes) -> None:
+    """Cmd 124 放弃任务（GameWorld.processRoleQuestRemoveMessage, 6946-6957）."""
+    if len(payload) < 4 or not handler.role_id:
+        handler.send(124, b"\x00")
+        return
+    quest_id = int.from_bytes(payload[:4], "big", signed=True)
+    stored = handler.store.quests(handler.role_id)
+    if quest_id not in stored:
+        handler.send(124, b"\x00")
+        return
+    handler.store.quest_delete(handler.role_id, quest_id)
+    handler.send(124, b"\x01")
+    push_npc_flags(handler)
+    log.info("124 remove quest=%s", quest_id)
+
+
+# ---------- NPC 商店（Cmd 75 / 74 / 76） ----------
+
+
+def _shop_items_for(handler, npc_id: int) -> list[dict]:
+    name = _npc_name_by_id(handler, npc_id)
+    ids = SHOP_GOODS_BY_NPC.get(name, DEFAULT_SHOP_GOODS)
+    items: list[dict] = []
+    for gid in ids:
+        item = item_from_config(gid, num=1)
+        items.append(item)
+    return items
+
+
+def on_npc_trade_list(handler, payload: bytes) -> None:
+    """Cmd 75 NPC_FUNCTION_TRADE_LIST_MESSAGE（GameWorld.java:5665-5737）."""
+    if not handler.role_id:
+        return
+    r = Reader(payload)
+    npc_id = handler.talk_npc_id
+    try:
+        if r.remaining() >= 4:
+            npc_id = r.i32()
+        if r.remaining() >= 1:
+            r.u8()  # tradeFlag
+    except ValueError:
+        pass
+    handler.talk_npc_id = npc_id
+    role = handler.store.role(handler.role_id)
+    money = int(role["money"]) if role is not None else 0
+    goods = _shop_items_for(handler, npc_id)
+
+    w = Writer()
+    w.u8(0)  # isError = false
+    w.u8(10)  # depositrate
+    w.u8(1)  # moneyUserGot count
+    w.i32(money)
+    w.u8(0)  # loadBackType
+    w.u8(len(goods))
+    for item in goods:
+        w.u8(1)  # available = true
+        write_goods(w, item)
+        w.u8(0)  # limitSize = 0
+        w.u8(1)  # priceType count = 1
+        w.u8(0)  # priceType 0 = 银两
+        w.i32(int(item.get("price", 50)))
+    handler.send(75, w.data())
+
+
+def on_npc_buy(handler, payload: bytes) -> None:
+    """Cmd 74 NPC_FUNCTION_BUY_MESSAGE（GameWorld.java:5627-5663, 14717-14729）."""
+    if not handler.role_id:
+        return
+    r = Reader(payload)
+    try:
+        npc_id = r.i32()
+        _trade_flag = r.u8()
+        choice_state = r.u8()
+        _bag_type = r.u8()
+        goods_id = r.i32()
+        count = r.i16() if choice_state == 1 and r.remaining() >= 2 else 1
+    except ValueError:
+        handler.send(74, bytes([1, 0xFF]))
+        return
+    count = max(1, min(99, int(count)))
+    role = handler.store.role(handler.role_id)
+    if role is None:
+        return
+    money = int(role["money"])
+    shop_items = {int(it["id"]): it for it in _shop_items_for(handler, npc_id)}
+    target = shop_items.get(goods_id)
+    if target is None:
+        w = Writer()
+        w.u8(choice_state)
+        w.u8(0xFE)  # -2: 自定义错误消息
+        w.string("商品不存在")
+        handler.send(74, w.data())
+        return
+    unit_price = max(1, int(target.get("price", 50)))
+    total_cost = unit_price * count
+    if choice_state == 0:
+        w = Writer()
+        w.u8(0)
+        w.u8(0)
+        w.i64(money)
+        w.u8(1)
+        w.i32(money)
+        handler.send(74, w.data())
+        return
+    if money < total_cost:
+        w = Writer()
+        w.u8(choice_state)
+        w.u8(0xFE)
+        w.string(f"银两不足，需要 {total_cost} 两")
+        handler.send(74, w.data())
+        return
+    bought = item_from_config(goods_id, num=count)
+    bag_type = int(bought.get("type", BAG_DRUG))
+    slot, new_slot = handler.store.bag_add(handler.role_id, bag_type, bought)
+    if slot < 0:
+        handler.send(74, bytes([choice_state, 0xFD]))  # -3: 包裹不足
+        return
+    new_money = money - total_cost
+    handler.store.update_vitals(handler.role_id, money=new_money)
+
+    w = Writer()
+    w.u8(1)
+    w.u8(0)
+    w.i64(new_money)
+    w.u8(1)
+    w.i32(new_money)
+    w.u8(0)  # fuctionReadGoodsListForAlert count = 0
+    handler.send(74, w.data())
+
+    stored_item = handler.bag_item(bag_type, slot) or bought
+    if new_slot:
+        op = {"op": 0, "slot": slot, "item": stored_item}
+    else:
+        op = {"op": 1, "bag_type": bag_type, "slot": slot, "num": int(stored_item.get("num", count))}
+    handler.send(68, update_goods_payload([op]))
+
+
+def on_npc_sale(handler, payload: bytes) -> None:
+    """Cmd 76 NPC_FUNCTION_SALE_MESSAGE（GameWorld.java:5756-5785, 14902-14915）."""
+    if not handler.role_id:
+        return
+    r = Reader(payload)
+    try:
+        raw_choice = r.u8()
+        choice_state = raw_choice - 256 if raw_choice >= 128 else raw_choice
+        bag_type = r.u8()
+        cnt = r.u8()
+        slots = [r.u8() for _ in range(cnt)]
+    except ValueError:
+        w = Writer()
+        w.u8(0)
+        w.string("出售信息异常")
+        handler.send(76, w.data())
+        return
+    if bag_type not in (BAG_OUTFIT, BAG_DRUG, BAG_MATERIAL, BAG_QUEST, BAG_MISC):
+        w = Writer()
+        w.u8(0)
+        w.string("该包裹物品不可出售")
+        handler.send(76, w.data())
+        return
+    existing = {s: it for s, it in handler.store.bag_entries(handler.role_id, bag_type)}
+    targets = [s for s in slots if s in existing]
+    if not targets:
+        w = Writer()
+        w.u8(0)
+        w.string("未找到可出售的物品")
+        handler.send(76, w.data())
+        return
+    total_gain = 0
+    for s in targets:
+        it = existing[s]
+        unit_val = max(5, int(it.get("price", 20)) // 2)
+        total_gain += unit_val * max(1, int(it.get("num", 1)))
+    if choice_state == -1:
+        w = Writer()
+        w.u8(1)
+        w.u8(0xFF)  # -1
+        w.i64(total_gain)
+        w.u8(0)  # isImportant = 0
+        handler.send(76, w.data())
+        return
+    role = handler.store.role(handler.role_id)
+    new_money = (int(role["money"]) if role is not None else 0) + total_gain
+    for s in targets:
+        handler.store.bag_delete(handler.role_id, bag_type, s)
+    handler.store.update_vitals(handler.role_id, money=new_money)
+    w = Writer()
+    w.u8(1)
+    w.u8(1)
+    w.i64(new_money)
+    w.u8(len(targets))
+    for s in targets:
+        w.u8(s & 0xFF)
+    handler.send(76, w.data())
+
+
+# ---------- 地图传送与任务寻路（Cmd 8 / Cmd 504） ----------
+
+
+def on_npc_lead(handler, payload: bytes) -> None:
+    """Cmd 8 NPC_LEAD_MESSAGE（GameWorld.java:5854-5920, 14947-14989）."""
+    if not payload or not handler.role_id:
+        return
+    mode = payload[0]
+    # mode == 3：世界地图跨场景传送（u8 3 + i16 targetSceneId）
+    if mode == 3 and len(payload) >= 3 and handler.scenes is not None:
+        target_scene = int.from_bytes(payload[1:3], "big", signed=True)
+        if handler.scenes.walk_grid(target_scene) is not None:
+            tx, ty = handler.scenes.nearest_walkable(target_scene, 320, 320, margin=1)
+            handler.server.monsters.clear_aggro_for(handler.role_id)  # type: ignore[attr-defined]
+            handler.scene_id = target_scene
+            handler.x, handler.y = tx, ty
+            handler.store.update_position(handler.role_id, tx, ty, target_scene)
+            w = Writer()
+            w.u8(0)
+            w.u8(3)
+            w.string("")
+            handler.send(8, w.data())
+            handler.send(32, scene_payload(target_scene, handler.map_name(target_scene), "传送中…"))
+            return
+        w = Writer()
+        w.u8(0xF8)  # -8 传送坐标已失效
+        handler.send(8, w.data())
+        return
+
+    # mode == 0 / 1 / 6 / 9：当前场景内自动寻路至目标 NPC / 怪物
+    target_pos: tuple[int, int] | None = None
+    sprite_id = 0
+    if mode in (0, 4, 9, 10) and len(payload) >= 5:
+        sprite_id = int.from_bytes(payload[1:5], "big", signed=True)
+    elif len(payload) >= 7:
+        sprite_id = int.from_bytes(payload[3:7], "big", signed=True)
+
+    if sprite_id:
+        for sid, _name, nx, ny in _scene_npc_entries(handler):
+            if sid == sprite_id:
+                target_pos = (nx, ny)
+                break
+        if target_pos is None:
+            m = handler.server.monsters.get(sprite_id)  # type: ignore[attr-defined]
+            if m is not None and m.alive and m.scene_id == handler.scene_id:
+                target_pos = (m.x, m.y)
+
+    # 成功回包：byte 0 + byte subMode + string("")（processNpcLeadMessage 无 early return）
+    w = Writer()
+    w.u8(0)
+    w.u8(mode if mode in (0, 1, 6, 9) else 0)
+    w.string("")
+    handler.send(8, w.data())
+
+    if target_pos is not None:
+        tx, ty = target_pos
+        handler.send(133, sprite_move_payload(handler.role_id, 3, tx, ty, move_type=0, dir_byte=2))
+
+
+def on_quest_quick_lead(handler, payload: bytes) -> None:
+    """Cmd 504 QUEST_QUICK_LEAD_MESSAGE（GameWorld.java:8932-8961）."""
+    if len(payload) < 4 or not handler.role_id:
+        return
+    quest_id = int.from_bytes(payload[:4], "big", signed=True)
+    q = quests.get_quest(quest_id)
+    if q is None:
+        w = Writer()
+        w.u8(0)
+        w.string("未找到对应任务目标")
+        handler.send(504, w.data())
+        return
+    stored = handler.store.quests(handler.role_id).get(quest_id)
+    state = int(stored["state"]) if stored else -1
+    targets: list[tuple[int, str]] = []
+    if state == 0:
+        # 任务进行中：优先引导去打本场景活着的野怪
+        for m in handler.server.monsters.alive(handler.scene_id):  # type: ignore[attr-defined]
+            targets.append((m.sprite_id, m.name))
+    else:
+        # 未接或可交：引导去对应 NPC
+        npc_name = str(q.get("npc_name", quests.QUEST_NPC_NAME))
+        for sid, name, _x, _y in _scene_npc_entries(handler):
+            if name == npc_name:
+                targets.append((sid, name))
+                break
+    w = Writer()
+    if not targets:
+        w.u8(0)
+        w.string("当前地图暂无目标，请先返回新手村或查看当前地图。")
+    else:
+        w.u8(len(targets))
+        for sid, name in targets:
+            w.i32(int(sid))
+            w.string(name)
+    handler.send(504, w.data())

@@ -1,0 +1,979 @@
+﻿"""游戏服：登录 / 角色列表 / 建角 / 进服初始化 / 进场景 / NPC / 移动 / 传送."""
+
+from __future__ import annotations
+
+import logging
+import socketserver
+import threading
+import time
+
+from . import quests
+from .combat import (
+    after_fight_payload,
+    despawn_payload,
+    hpmp_payload,
+    reward_payload,
+    skill_result_payload,
+)
+from .constants import (
+    DEFAULT_MAP_NAME,
+    DEFAULT_OBJ_ID,
+    DEFAULT_SCENE_ID,
+    JOBS,
+    MAX_ROLES,
+    valid_looks,
+)
+from .inventory import (
+    BAG_DRUG,
+    BAG_MATERIAL,
+    BAG_MISC,
+    BAG_OUTFIT,
+    BAG_QUEST,
+    MAX_BAG_SLOTS,
+    bag_payload,
+    change_outfit_error_payload,
+    change_outfit_payload,
+    make_item,
+    npc_talk_payload,
+    remove_goods_confirm_payload,
+    remove_goods_done_payload,
+    remove_goods_error_payload,
+    update_goods_payload,
+)
+from .npc_conf import CONF as NPC_CONF
+from .menus import function_state_payload
+from .protocol import Reader, Writer, build_game_response, read_frame
+from .role import (
+    create_template_payload,
+    decode_move,
+    init_constant_payload,
+    join_error_payload,
+    join_game_payload,
+    keymap_payload,
+    next_exp,
+    role_property_payload,
+    scene_payload,
+    scene_ready_payload,
+    skill_payload,
+    sprite_view_npc_payload,
+    sprite_view_self_payload,
+    system_set_payload,
+    write_role_info,
+)
+from .world import MonsterManager
+
+log = logging.getLogger("zjh.game")
+
+# 进场景后刷出的静态 NPC：(相对角色的 x, y, 名字, 模型 objId, 等级)
+# 实际取值来自 server/config/npcs.json（mtime 热重载），下面是内置兜底表。
+# 105/106/108/109 是 objectType=4 的 13 槽人形骨架：自带槽 6=101（裸身碎片），
+# 衣服槽 0..4 全是 65535，服务端不发 imgCnt 时只能画出裸模，所以外形要换自洽的 obj。
+SCENE_NPCS = [
+    (80, 60, quests.QUEST_NPC_NAME, 105, 1),
+    (-80, 60, "杂货商人", 106, 1),
+    (80, -60, "药师", 108, 1),
+    (-80, -60, "江湖郎中", 109, 1),
+]
+
+
+def scene_npc_id(scene_id: int, index: int) -> int:
+    return 900000 + int(scene_id) * 10 + int(index)
+
+
+class GameHandler(socketserver.BaseRequestHandler):
+    def handle(self) -> None:
+        peer = self.client_address
+        log.info("game connect %s:%s", *peer)
+        self.uid: int | None = None
+        self.role_id: int | None = None
+        self.scene_id: int = DEFAULT_SCENE_ID
+        self.x: int = 100
+        self.y: int = 100
+        self.talk_npc_id: int = 0
+        self._last_action_echo: float = 0.0
+        self.server.register_handler(self)  # type: ignore[attr-defined]
+        try:
+            while True:
+                body = read_frame(self.request)
+                if body is None:
+                    break
+                if len(body) < 4 or body[0] != 0xFD:
+                    log.warning("unexpected game frame: %s", body.hex())
+                    continue
+                server_id = body[1]
+                cmd = (body[2] << 8) | body[3]
+                payload = body[4:]
+                # 516 (SPRITE_ACTION) 在客户端进服后会以每帧级别重发，逐条 INFO 会把日志打爆
+                if cmd == 516:
+                    log.debug("game cmd=516 len=%d %s", len(payload), payload.hex())
+                else:
+                    log.info("game cmd=%d sid=%d len=%d %s", cmd, server_id, len(payload), payload.hex())
+                self.dispatch(cmd, payload)
+        except Exception:
+            log.exception("game handler error")
+        finally:
+            self.server.unregister_handler(self)  # type: ignore[attr-defined]
+            log.info("game disconnect %s:%s", *peer)
+
+    # ---------- io ----------
+
+    def send(self, cmd: int, payload: bytes = b"") -> None:
+        self.request.sendall(build_game_response(cmd, payload))
+
+    @property
+    def store(self):
+        return self.server.store  # type: ignore[attr-defined]
+
+    @property
+    def scenes(self):
+        return getattr(self.server, "scenes", None)
+
+    def map_name(self, scene_id: int) -> str:
+        if self.scenes is None:
+            return DEFAULT_MAP_NAME
+        return self.scenes.name(scene_id)
+
+    # ---------- dispatch ----------
+
+    def dispatch(self, cmd: int, payload: bytes) -> None:
+        handlers = {
+            277: self.on_login,
+            20: self.on_role_list,
+            18: self.on_role_template,
+            16: self.on_create_role,
+            22: self.on_delete_role,
+            6: self.on_join_game,
+            10: self.on_scene_ready,
+            133: self.on_move,
+            39: self.on_property,
+            45: self.on_transfer,
+            136: self.on_sprite_skill,
+            131: self.on_use_drug,
+            143: self.on_skill_lead,
+            40: self.on_relive,
+            118: self.on_quest_details,
+            120: self.on_npc_func_list,
+            121: self.on_quest_talk,
+            122: self.on_accept_quest,
+            123: self.on_deliver_quest,
+            125: self.on_quest_list,
+            24: self.on_change_outfit,
+            38: self.on_remove_goods,
+            73: self.on_npc_talk,
+            124: self.on_remove_quest,
+            217: self.on_quit,
+            1: self.on_ack,
+            885: self.on_boss_skills,
+            516: self.on_sprite_action,
+            11: self.on_ignore,
+            295: self.on_ignore,
+            625: self.on_ignore,
+            734: self.on_ignore,
+        }
+        handler = handlers.get(cmd)
+        if handler is None:
+            log.info("game unhandled cmd=%d payload=%s", cmd, payload.hex())
+            return
+        handler(payload)
+
+    # ---------- M2 ----------
+
+    def on_login(self, payload: bytes) -> None:
+        """Cmd 277 LOGIN_GAME_MESSAGE（GameWorld.java:3373-3416）."""
+        r = Reader(payload)
+        uid = 0
+        try:
+            r.i16()                          # ResVer
+            r.u8(); r.u8(); r.u8(); r.u8()   # 1, 9, 0, 64
+            r.string()                       # CHANNELS
+            uid = r.i32()
+            r.string()                       # password
+        except ValueError:
+            log.warning("bad 277 payload")
+        self.uid = uid
+        log.info("game login uid=%s known=%s", uid, bool(self.store.account(uid)))
+        # ok=1, needUpdateRes=固定0（跳过在线热更）, securityPwState=0
+        self.send(277, b"\x01\x00\x00")
+
+    def on_role_list(self, payload: bytes) -> None:
+        """Cmd 20 GET_ROLELIST_MESSAGE（RoleLogin.java:1125-1160, 1286-1298）."""
+        uid = self.uid or 0
+        roles = self.store.roles(uid)[:MAX_ROLES] if uid else []
+        w = Writer()
+        w.u8(1)                              # status = 成功
+        w.u8(len(roles))
+        for role in roles:
+            write_role_info(w, role, self.map_name(int(role["map_id"])))
+        self.send(20, w.data())
+
+    def on_delete_role(self, payload: bytes) -> None:
+        """Cmd 22 DEL_ROLE_MESSAGE（RoleLogin.java:1564-1593）."""
+        r = Reader(payload)
+        try:
+            role_id = r.i32()
+            r.string()                       # securityPw
+        except ValueError:
+            self.send(22, b"\x00" + Writer().string("参数错误").data())
+            return
+        uid = self.uid or 0
+        if uid and self.store.delete_role(uid, role_id):
+            self.send(22, b"\x01")
+        else:
+            self.send(22, b"\x00" + Writer().string("角色不存在").data())
+
+    # ---------- M3 建角 ----------
+
+    def on_role_template(self, payload: bytes) -> None:
+        """Cmd 18 GET_ROLEORIGINAL_MESSAGE（RoleLogin.java:1233-1284）."""
+        self.send(18, create_template_payload())
+
+    def on_create_role(self, payload: bytes) -> None:
+        """Cmd 16 CREATE_ROLE_MESSAGE（RoleLogin.java:1079-1123, 1306-1315）."""
+        r = Reader(payload)
+        try:
+            name = r.string().strip()
+            job = r.u8()
+            sex = r.u8()
+            hair_id = r.i16()
+            face_id = r.i16()
+        except ValueError:
+            self.send(16, b"\x02")           # 创建失败
+            return
+
+        uid = self.uid or 0
+        if not uid:
+            self.send(16, b"\x02")
+            return
+        if not (2 <= len(name) <= 12) or any(ch.isspace() or ord(ch) < 32 for ch in name):
+            self.send(16, b"\x05")           # 非法名
+            return
+        if self.store.role_by_name(name):
+            self.send(16, b"\x04")           # 重名
+            return
+        if not (0 <= job < JOBS and sex in (0, 1)) or not valid_looks(sex, hair_id, face_id):
+            self.send(16, b"\x02")
+            return
+        if len(self.store.roles(uid)) >= MAX_ROLES:
+            self.send(16, b"\x02")           # 角色已满
+            return
+
+        role = self.store.create_role(uid, name, job, sex, hair_id, face_id)
+        if role is None:
+            self.send(16, b"\x04" if self.store.role_by_name(name) else b"\x02")
+            return
+        w = Writer()
+        w.u8(1)                              # 成功，紧接 RoleInfo
+        write_role_info(w, role, self.map_name(int(role["map_id"])))
+        self.send(16, w.data())
+
+    # ---------- M3 进服 ----------
+
+    def on_join_game(self, payload: bytes) -> None:
+        """Cmd 6 JOIN_GAME_MESSAGE → 7 + 609/2/27/33/28..31/44/125/32."""
+        r = Reader(payload)
+        role_id = 0
+        try:
+            r.u8(); r.u8(); r.u8(); r.u8()   # 1, 9, 0, 61
+            r.string()                       # CHANNELS
+            r.i32()                          # uid
+            r.string()                       # password
+            role_id = r.i32()
+        except ValueError:
+            log.warning("bad 6 payload")
+
+        uid = self.uid or 0
+        role = self.store.role(role_id) if role_id > 0 else None
+        if role is not None and int(role["uid"]) != uid:
+            role = None
+        if role is None:
+            self.send(7, join_error_payload(3))   # 角色不存在
+            return
+
+        self.role_id = int(role["id"])
+        self.scene_id = int(role["map_id"])
+        self.x = int(role["x"])
+        self.y = int(role["y"])
+
+        self.send(7, join_game_payload(
+            role, self.map_name(self.scene_id), self.store.equip(self.role_id)
+        ))
+        self.send(609, init_constant_payload())
+        # 441 FUNCTION_STATE_MESSAGE：不下发的话点「功能 / 交互」会在
+        # FunctionMenuManager.initTreeMenu 抛 NPE 崩主循环（见 menus.py）。
+        self.send(441, function_state_payload())
+        self.send(2, system_set_payload())
+        self.send(27, skill_payload())
+        self.send(33, keymap_payload())
+        for cmd, bag_type in ((28, BAG_OUTFIT), (29, BAG_DRUG),
+                              (30, BAG_MATERIAL), (31, BAG_QUEST)):
+            self.send(cmd, bag_payload(bag_type, self.store.bag_entries(self.role_id, bag_type)))
+        # 44 必须给 maxSlots+cnt 两个字节，CampaignBoxClient.snapshot 才走原生分支。
+        self.send(44, bag_payload(BAG_MISC, self.store.bag_entries(self.role_id, BAG_MISC)))
+        self.send(125, self.quest_list())
+        self.send(32, scene_payload(self.scene_id, self.map_name(self.scene_id)))
+
+    def on_scene_ready(self, payload: bytes) -> None:
+        """Cmd 10 ENTERSCENE_READY_MESSAGE（GameWorld.java:6750-6799）."""
+        NPC_CONF.reload_if_changed()
+        self.send(10, scene_ready_payload(self.x, self.y))
+        self.push_self_sprite()
+        self.push_scene_npcs()
+
+    def on_boss_skills(self, payload: bytes) -> None:
+        """Cmd 885 BossSkillVisuals hello → 回空 manifest
+        （BossSkillVisuals.java:237-266；不回会每 3 秒重发）。"""
+        if len(payload) < 13:
+            return
+        scene_id = int.from_bytes(payload[5:9], "big", signed=True)
+        nonce = int.from_bytes(payload[9:13], "big", signed=True)
+        w = Writer()
+        w.u8(0)              # type = manifest
+        w.i32(1)             # version，必须为 1
+        w.i32(scene_id)
+        w.i32(nonce)
+        w.u16(0)             # bossCount
+        w.u16(0)             # statusObject
+        self.send(885, w.data())
+
+    def push_self_sprite(self) -> None:
+        """自身 132 必须在 cmd 10 之前发：客户端处理 10 时先 setUser，
+        之后 132 会走“已存在”分支而跳过 gUser.scene 赋值，导致不绘制。"""
+        role = self.store.role(self.role_id) if self.role_id else None
+        if role is not None:
+            self.send(132, sprite_view_self_payload(role, self.x, self.y))
+
+    def push_scene_npcs(self) -> None:
+        """NPC(canHit=0) 与可打怪(canHit=1, hp>0) 分开下发."""
+        self.push_npcs()
+        monsters = self.server.monsters.ensure_scene(  # type: ignore[attr-defined]
+            self.scene_id, self.x, self.y
+        )
+        for m in monsters:
+            if not m.alive:
+                continue
+            self.send(
+                132,
+                sprite_view_npc_payload(
+                    m.sprite_id, m.name, m.x, m.y,
+                    obj_id=m.obj_id, hp=m.hp, max_hp=m.max_hp,
+                    grade=m.grade, can_hit=1,
+                ),
+            )
+
+    def push_npcs(self) -> None:
+        """只重推静态 NPC（Cmd 132 同 id 会走“已存在”分支并 setObjectDataId 换模）."""
+        npcs = NPC_CONF.npcs or SCENE_NPCS
+        for i, (dx, dy, name, obj_id, grade) in enumerate(npcs):
+            x = max(1, self.x + dx)
+            y = max(1, self.y + dy)
+            sprite_id = scene_npc_id(self.scene_id, i)
+            self.send(
+                132,
+                sprite_view_npc_payload(
+                    sprite_id,
+                    name,
+                    x,
+                    y,
+                    obj_id=obj_id or DEFAULT_OBJ_ID,
+                    grade=grade,
+                    can_hit=0,
+                    flag=0,
+                ),
+            )
+
+    # ---------- M4 背包 / 任务快照 ----------
+
+    def bag_item(self, bag_type: int, slot: int) -> dict | None:
+        if not self.role_id:
+            return None
+        return self.store.bag(self.role_id).get((int(bag_type), int(slot)))
+
+    def quest_list(self) -> bytes:
+        if not self.role_id:
+            return quests.quest_list_payload([])
+        stored = self.store.quests(self.role_id)
+        items: list[bytes] = []
+        for quest_id, entry in stored.items():
+            if int(entry["state"]) >= 2:
+                continue
+            items.append(quests.role_quest_payload(
+                quest_id, int(entry["state"]), int(entry["progress"]),
+                npc_x=self.x, npc_y=self.y,
+            ))
+        return quests.quest_list_payload(items)
+
+    # ---------- M3 移动 / 属性 / 传送 ----------
+
+    def on_move(self, payload: bytes) -> None:
+        """Cmd 133 上行：更新内存与 SQLite，单人不回包."""
+        move = decode_move(payload)
+        if not move:
+            return
+        self.x = int(move["x"])
+        self.y = int(move["y"])
+        if self.role_id:
+            self.store.update_position(self.role_id, self.x, self.y)
+            # 调试钩子：npcs.json 存盘后走一步即重推 Cmd 132 换模，省掉重启+重登
+            if NPC_CONF.reload_if_changed():
+                self.push_npcs()
+
+    def on_property(self, payload: bytes) -> None:
+        """Cmd 39 ROLE_PROPERTY_MESSAGE（GameWorld.java:6861-6909）."""
+        role = self.store.role(self.role_id) if self.role_id else None
+        if role is None:
+            return
+        self.send(39, role_property_payload(role))
+
+    def on_transfer(self, payload: bytes) -> None:
+        """Cmd 45 传送门切换：resolve 后直接下发 Cmd 32（GameWorld.java:6801-6809, 6718-6748）."""
+        if not payload:
+            return
+        area_id = payload[0]
+        if self.scenes is None or not self.role_id:
+            self.send(45, b"\x00" + Writer().string("场景数据未加载").data())
+            return
+        target = self.scenes.resolve(self.scene_id, area_id)
+        if target is None:
+            self.send(45, b"\x00" + Writer().string("此处无法传送").data())
+            return
+        target_scene, _target_area, x, y = target
+        self.scene_id = int(target_scene)
+        self.x, self.y = int(x), int(y)
+        self.store.update_position(self.role_id, self.x, self.y, self.scene_id)
+        self.send(32, scene_payload(self.scene_id, self.map_name(self.scene_id), "传送中…"))
+
+    # ---------- M4 战斗 ----------
+
+    def on_skill_lead(self, payload: bytes) -> None:
+        """Cmd 143 SPRITE_SKILL_LEAD_MESSAGE（GameWorld.java:9843-9857）：只记录起手."""
+        if len(payload) >= 5:
+            log.debug("skill lead action=%d dir=%d skill=%d",
+                      payload[1], payload[2],
+                      int.from_bytes(payload[3:5], "big", signed=True))
+
+    def on_use_drug(self, payload: bytes) -> None:
+        """Cmd 131 C→S 使用药品（GameWorld.sendheroUseMedicamentMessage, 16231-16241）。
+
+        上行：byte slot, short itemId（客户端按 short 截断）, short fps
+        下行：processUseDrugMessage（GameWorld.java:8269-8279）
+              byte 0, byte slot, short 剩余数量, short 总数
+        另外补一条 140 把新血蓝同步给客户端。
+        """
+        r = Reader(payload)
+        try:
+            slot = r.u8()
+            item_id16 = r.u16()
+        except ValueError:
+            log.warning("bad 131 payload")
+            return
+        if not self.role_id:
+            return
+        role = self.store.role(self.role_id)
+        if role is None:
+            return
+        item = self.bag_item(BAG_DRUG, slot)
+        if item is None or (int(item.get("id", 0)) & 0xFFFF) != item_id16:
+            log.info("131 miss slot=%s id16=%s", slot, item_id16)
+            return
+        num = int(item.get("num", 0))
+        if num <= 0:
+            return
+        hp, max_hp = int(role["hp"]), int(role["max_hp"])
+        mp, max_mp = int(role["mp"]), int(role["max_mp"])
+        heal = 50 if int(item["id"]) == 100001 else 30
+        new_hp = min(max_hp, hp + heal)
+        new_mp = mp
+        left = num
+        if new_hp != hp or new_mp != mp:
+            left = num - 1
+            self.store.update_vitals(self.role_id, hp=new_hp, mp=new_mp)
+        # 131 下行：剩余 / 总数都给同一个值，客户端两个字段都会刷
+        w = Writer()
+        w.u8(0)
+        w.u8(slot)
+        w.i16(left & 0xFFFF if left < 0x8000 else left - 0x10000)
+        w.i16(left & 0xFFFF if left < 0x8000 else left - 0x10000)
+        self.send(131, w.data())
+        if left != num:
+            if left <= 0:
+                self.store.bag_delete(self.role_id, BAG_DRUG, slot)
+                self.send(68, update_goods_payload([{"op": 2, "bag_type": BAG_DRUG, "slot": slot}]))
+            else:
+                merged = dict(item);
+                merged["num"] = left
+                self.store.bag_set(self.role_id, BAG_DRUG, slot, merged)
+            self.send(140, hpmp_payload(self.role_id, 3, new_hp, new_mp))
+            log.info("131 use slot=%s id=%s hp %s->%s left=%s",
+                     slot, item["id"], hp, new_hp, left)
+
+    def on_sprite_skill(self, payload: bytes) -> None:
+        """Cmd 136 → 137/140；击杀再补 132/109/139/68/42."""
+        r = Reader(payload)
+        try:
+            target_id = r.i32()
+            target_type = r.u8()
+            # 上行布局见 GameWorld.sendAttackMessage (9862-9906)：
+            # int targetId, byte targetType, short targetX, short targetY,
+            # byte 1, byte actionId, byte dir, short skillId,
+            # short selfX, short selfY, byte speed
+            if r.remaining() >= 14:
+                r.i16(); r.i16()
+                r.u8()
+                r.u8()
+                r.u8()
+                r.i16(); r.i16(); r.i16()
+                r.u8()
+        except ValueError:
+            log.warning("bad 136 payload")
+            return
+        if target_type not in (2, 9):
+            return
+        role = self.store.role(self.role_id) if self.role_id else None
+        if role is None:
+            return
+        manager = self.server.monsters  # type: ignore[attr-defined]
+        monster = manager.get(target_id)
+        if monster is None or not monster.alive or monster.scene_id != self.scene_id:
+            log.debug(
+                "136 miss target=%s alive=%s mscene=%s selfscene=%s",
+                target_id,
+                None if monster is None else monster.alive,
+                None if monster is None else monster.scene_id,
+                self.scene_id,
+            )
+            return
+
+        attack = 10 + int(role["grade"]) * 2
+        monster, killed = manager.damage(target_id, attack)
+        if monster is None:
+            return
+        # 137 描述“自己出手、无目标结算”，末尾 boolean=0 不走 readRoleDeath。
+        direction = payload[11] if len(payload) > 11 else 0
+        self.send(137, skill_result_payload(
+            self.role_id, 3, int(role["hp"]), int(role["mp"]), direction,
+        ))
+        self.send(140, hpmp_payload(monster.sprite_id, 2, monster.hp, 0))
+        if killed:
+            self.on_monster_killed(monster, role)
+
+    def on_monster_killed(self, monster, role) -> None:
+        grade = int(role["grade"])
+        max_hp, max_mp = int(role["max_hp"]), int(role["max_mp"])
+        hp, mp = int(role["hp"]), int(role["mp"])
+        exp = int(role["exp"]) + monster.exp
+        money = int(role["money"]) + monster.money
+        levels = 0
+        while exp >= next_exp(grade):
+            grade += 1
+            levels += 1
+            max_hp += 20
+            max_mp += 10
+            hp, mp = max_hp, max_mp
+
+        self.store.update_vitals(
+            self.role_id, hp=hp, mp=mp, exp=exp, money=money, grade=grade,
+            max_hp=max_hp, max_mp=max_mp,
+        )
+
+        self.send(132, despawn_payload(monster.sprite_id))
+        self.send(140, hpmp_payload(self.role_id, 3, hp, mp))
+        self.send(109, after_fight_payload(exp))
+        if levels:
+            self.send(139, reward_payload(
+                money=money, exp=exp, grade=grade, next_exp=next_exp(grade),
+                max_hp=max_hp, max_mp=max_mp, exp_gain=0,
+            ))
+        else:
+            self.send(139, reward_payload(money=money, exp=exp))
+
+        drop = dict(monster.drop)
+        if drop:
+            item = make_item(
+                drop.get("type", BAG_DRUG), drop.get("id", 100001),
+                drop.get("name", "金创药"), drop.get("icon", 1001),
+                num=drop.get("num", 2), sub_type=drop.get("sub_type", 0),
+            )
+            bag_type = int(item["type"])
+            slot, new_slot = self.store.bag_add(self.role_id, bag_type, item)
+            if slot >= 0:
+                stored = self.bag_item(bag_type, slot) or item
+                if new_slot:
+                    self.send(68, update_goods_payload([
+                        {"op": 0, "slot": slot, "item": stored}
+                    ]))
+                else:
+                    self.send(68, update_goods_payload([
+                        {"op": 1, "bag_type": bag_type, "slot": slot,
+                         "num": int(stored.get("num", 1))}
+                    ]))
+
+        self.advance_quest()
+
+    def advance_quest(self) -> None:
+        if not self.role_id:
+            return
+        entry = self.store.quests(self.role_id).get(quests.QUEST_ID)
+        if entry is None or int(entry["state"]) != 0:
+            return
+        progress = min(quests.QUEST_TOTAL, int(entry["progress"]) + 1)
+        state = 1 if progress >= quests.QUEST_TOTAL else 0
+        self.store.quest_set(self.role_id, quests.QUEST_ID, state, progress)
+        npc_id = self.talk_npc_id or scene_npc_id(self.scene_id, 0)
+        self.send(42, quests.quest_update_payload(
+            quests.QUEST_ID, state, progress, npc_id,
+        ))
+
+    def on_relive(self, payload: bytes) -> None:
+        """Cmd 40 ROLE_RELIVE_REQUEST_MESSAGE（GameWorld.java:7024-7052）."""
+        role = self.store.role(self.role_id) if self.role_id else None
+        if role is None:
+            return
+        hp, mp = int(role["max_hp"]), int(role["max_mp"])
+        self.store.update_vitals(self.role_id, hp=hp, mp=mp)
+        self.send(40, b"\x01")
+        self.send(140, hpmp_payload(self.role_id, 3, hp, mp))
+
+    # ---------- M4 任务 ----------
+
+    def on_npc_func_list(self, payload: bytes) -> None:
+        """Cmd 120（C→S: int npcId；S→C: welcome + 5 组任务 + 功能表）."""
+        npc_id = 0
+        if len(payload) >= 4:
+            npc_id = int.from_bytes(payload[:4], "big", signed=True)
+        self.talk_npc_id = npc_id
+        stored = self.store.quests(self.role_id).get(quests.QUEST_ID) if self.role_id else None
+        groups: list[list[tuple[int, str]]] = [[] for _ in range(5)]
+        if stored is None:
+            groups[3].append((quests.QUEST_ID, quests.QUEST_NAME))
+        elif int(stored["state"]) == 0:
+            groups[4].append((quests.QUEST_ID, quests.QUEST_NAME))
+        elif int(stored["state"]) == 1:
+            groups[0].append((quests.QUEST_ID, quests.QUEST_NAME))
+        self.send(120, quests.npc_func_list_payload("少侠，村外山贼为患，可愿出手？", groups))
+
+    def on_quest_details(self, payload: bytes) -> None:
+        """Cmd 118 quest detail (C->S: int questId, or int seq + byte 79)."""
+        if len(payload) < 4:
+            return
+        quest_id = int.from_bytes(payload[:4], "big", signed=True)
+        if len(payload) >= 5 and payload[4] == 79:
+            return                # MainlineTaskList pending-list request, not a quest detail
+        if quest_id != quests.QUEST_ID:
+            return
+        stored = self.store.quests(self.role_id).get(quest_id) if self.role_id else None
+        state = int(stored["state"]) if stored else -1
+        progress = int(stored["progress"]) if stored else 0
+        # 2 = acceptable, 0 = deliverable, 3 = in progress: client picks bottom button
+        get_or_give = 0 if state == 1 else (3 if state == 0 else 2)
+        self.send(118, quests.npc_mission_des_payload(get_or_give, progress))
+
+    def on_quest_talk(self, payload: bytes) -> None:
+        """Cmd 121."""
+        stored = self.store.quests(self.role_id).get(quests.QUEST_ID) if self.role_id else None
+        state = int(stored["state"]) if stored else -1
+        if state == 0:
+            text = "山贼就在村口四周，击败三只再回来。"
+        elif state == 1:
+            text = "干得漂亮，回来领赏吧。"
+        else:
+            text = "近来山贼横行，少侠可愿替村民除去三只山贼？"
+        self.send(121, quests.quest_talk_payload(text, self.talk_npc_id))
+
+    def on_accept_quest(self, payload: bytes) -> None:
+        """Cmd 122（C→S: int questId；S→C: byte 0 + RoleQuest）."""
+        if len(payload) < 4:
+            return
+        quest_id = int.from_bytes(payload[:4], "big", signed=True)
+        if quest_id != quests.QUEST_ID:
+            self.send(122, quests.accept_payload(False, error="没有这个任务"))
+            return
+        stored = self.store.quests(self.role_id).get(quest_id) if self.role_id else None
+        if stored is not None and int(stored["state"]) < 2:
+            self.send(122, quests.accept_payload(False, error="已经接取该任务"))
+            return
+        self.store.quest_set(self.role_id, quest_id, 0, 0)
+        self.send(122, quests.accept_payload(True, quests.role_quest_payload(
+            quest_id, 0, 0, npc_x=self.x, npc_y=self.y,
+        )))
+
+    def on_deliver_quest(self, payload: bytes) -> None:
+        """Cmd 123（C→S: int npcId, int questId, byte rewardIdx）."""
+        if len(payload) < 8:
+            return
+        quest_id = int.from_bytes(payload[4:8], "big", signed=True)
+        stored = self.store.quests(self.role_id).get(quest_id) if self.role_id else None
+        if stored is None or int(stored["state"]) != 1:
+            self.send(123, b"\x01")
+            return
+        role = self.store.role(self.role_id)
+        if role is None:
+            return
+        exp = int(role["exp"]) + quests.QUEST_REWARD_EXP
+        money = int(role["money"]) + quests.QUEST_REWARD_MONEY
+        grade = int(role["grade"])
+        max_hp, max_mp = int(role["max_hp"]), int(role["max_mp"])
+        hp, mp = int(role["hp"]), int(role["mp"])
+        levels = 0
+        while exp >= next_exp(grade):
+            grade += 1
+            levels += 1
+            max_hp += 20
+            max_mp += 10
+            hp, mp = max_hp, max_mp
+        self.store.update_vitals(self.role_id, hp=hp, mp=mp, exp=exp, money=money,
+                                 grade=grade, max_hp=max_hp, max_mp=max_mp)
+        self.store.quest_set(self.role_id, quest_id, 2, quests.QUEST_TOTAL)
+        self.send(123, quests.deliver_payload())
+        if levels:
+            self.send(139, reward_payload(money=money, exp=exp, grade=grade,
+                                          next_exp=next_exp(grade),
+                                          max_hp=max_hp, max_mp=max_mp))
+        else:
+            self.send(139, reward_payload(money=money, exp=exp))
+        item = make_item(BAG_DRUG, 100001, "金创药", 1001, num=2)
+        slot, new_slot = self.store.bag_add(self.role_id, BAG_DRUG, item)
+        if slot >= 0:
+            stored_item = self.bag_item(BAG_DRUG, slot) or item
+            op = 0 if new_slot else 1
+            payload_op = {"op": op, "slot": slot, "item": stored_item}
+            if op == 1:
+                payload_op = {"op": 1, "bag_type": BAG_DRUG, "slot": slot,
+                              "num": int(stored_item.get("num", 1))}
+            self.send(68, update_goods_payload([payload_op]))
+
+    def on_quest_list(self, payload: bytes) -> None:
+        """Cmd 125 全量任务列表."""
+        self.send(125, self.quest_list())
+
+    # ---------- M4 穿脱 / 丢弃 / 闲聊 / 放弃任务 ----------
+
+    def on_change_outfit(self, payload: bytes) -> None:
+        """Cmd 24 穿脱装备（GameWorld.processCHANGE_OUTFIT_MESSAGE, 2272-2332）.
+
+        上行：byte opType（0 穿 / 1 脱），byte slot（穿=背包格，脱=装备格）。
+        客户端换装 UI 在本包里未反编译出调用点，协议按下行解析器实现，
+        装备格号在穿时取物品的 equip_slot 字段（缺省 0）。
+        """
+        if len(payload) < 2 or not self.role_id:
+            return
+        op_type, slot = payload[0], payload[1]
+        role = self.store.role(self.role_id)
+        if role is None:
+            return
+        max_hp, max_mp = int(role["max_hp"]), int(role["max_mp"])
+        if op_type in (0, 3):
+            item = self.bag_item(BAG_OUTFIT, slot)
+            if item is None:
+                self.send(24, change_outfit_error_payload(-1))
+                return
+            if int(item.get("type", BAG_OUTFIT)) != BAG_OUTFIT:
+                self.send(24, change_outfit_error_payload(-3))
+                return
+            equip_slot = int(item.get("equip_slot", 0))
+            if not 0 <= equip_slot < 21:
+                self.send(24, change_outfit_error_payload(-3))
+                return
+            equipped = self.store.equip(self.role_id)
+            if equip_slot in equipped and int(equipped[equip_slot].get("id", 0)) == int(item.get("id", 0)):
+                self.send(24, change_outfit_error_payload(-4))
+                return
+            old = equipped.get(equip_slot)
+            self.store.bag_delete(self.role_id, BAG_OUTFIT, slot)
+            if old is not None:
+                self.store.bag_set(self.role_id, BAG_OUTFIT, slot, old)
+            self.store.equip_set(self.role_id, equip_slot, item)
+            weapon_type = int(item.get("weapon_type", (int(item.get("sub_type", 0)) >> 4) & 0xF))
+            self.send(24, change_outfit_payload(
+                0, equip_slot, slot if old is not None else -1,
+                bool(int(item.get("flags", 0)) & 1 or item.get("binded")),
+                weapon_type, max_hp, max_mp,
+            ))
+            log.info("24 equip slot=%s -> equip=%s swap=%s", slot, equip_slot, old is not None)
+            return
+        if op_type == 1:
+            equipped = self.store.equip(self.role_id)
+            item = equipped.get(slot)
+            if item is None:
+                self.send(24, change_outfit_error_payload(-1))
+                return
+            used = {s for s, _ in self.store.bag_entries(self.role_id, BAG_OUTFIT)}
+            free = next((i for i in range(MAX_BAG_SLOTS) if i not in used), -1)
+            if free < 0:
+                self.send(24, change_outfit_error_payload(-2))
+                return
+            self.store.equip_delete(self.role_id, slot)
+            self.store.bag_set(self.role_id, BAG_OUTFIT, free, item)
+            self.send(24, change_outfit_payload(
+                1, slot, free,
+                bool(int(item.get("flags", 0)) & 1 or item.get("binded")),
+                0, max_hp, max_mp,
+            ))
+            log.info("24 unequip equip=%s -> bag=%s", slot, free)
+
+    def on_remove_goods(self, payload: bytes) -> None:
+        """Cmd 38 丢弃物品（GameWorld.processRemoveGoodsMessage, 6671-6689）.
+
+        上行：short sceneId, int roleId, byte confirm, byte bagType,
+              byte cnt, cnt × byte slot
+        confirm=0 首次请求；命中绑定物品时只回确认框，confirm=1 才真删。
+        """
+        if len(payload) < 9 or not self.role_id:
+            return
+        confirm = payload[6]
+        bag_type = payload[7]
+        count = payload[8]
+        slots = list(payload[9:9 + count])
+        if bag_type not in (BAG_OUTFIT, BAG_DRUG, BAG_MATERIAL, BAG_QUEST, BAG_MISC):
+            self.send(38, remove_goods_error_payload("物品不存在"))
+            return
+        existing = {
+            slot: item for slot, item in self.store.bag_entries(self.role_id, bag_type)
+        }
+        targets = [slot for slot in slots if slot in existing]
+        if not targets:
+            self.send(38, remove_goods_error_payload("物品不存在"))
+            return
+        binded = [
+            slot for slot in targets
+            if int(existing[slot].get("flags", 0)) & 1 or existing[slot].get("binded")
+        ]
+        if binded and not confirm:
+            self.send(38, remove_goods_confirm_payload())
+            return
+        for slot in targets:
+            self.store.bag_delete(self.role_id, bag_type, slot)
+        self.send(38, remove_goods_done_payload(targets))
+        log.info("38 remove bag=%s slots=%s confirm=%s", bag_type, targets, confirm)
+
+    def on_npc_talk(self, payload: bytes) -> None:
+        """Cmd 73 NPC 闲聊（GameWorld.processNpcFunctionTalkMessage, 5609-5625）.
+
+        上行：int npcId；下行：byte 0 + byte pairCnt + (string, string)[]
+        """
+        npc_id = 0
+        if len(payload) >= 4:
+            npc_id = int.from_bytes(payload[:4], "big", signed=True)
+        self.talk_npc_id = npc_id
+        name = "路人"
+        for i, (_, _, npc_name, _, _) in enumerate(NPC_CONF.npcs or SCENE_NPCS):
+            if scene_npc_id(self.scene_id, i) == npc_id:
+                name = npc_name
+                break
+        self.send(73, npc_talk_payload([
+            ("问候", f"{name}：少侠远道而来，一路辛苦。" if npc_id else "少侠远道而来，一路辛苦。"),
+            ("打听", "近来村外山贼出没，行路还须当心。"),
+        ]))
+
+    def on_remove_quest(self, payload: bytes) -> None:
+        """Cmd 124 放弃任务（GameWorld.processRoleQuestRemoveMessage, 6946-6957）."""
+        if len(payload) < 4 or not self.role_id:
+            self.send(124, b"\x00")
+            return
+        quest_id = int.from_bytes(payload[:4], "big", signed=True)
+        stored = self.store.quests(self.role_id)
+        if quest_id not in stored:
+            self.send(124, b"\x00")
+            return
+        self.store.quest_delete(self.role_id, quest_id)
+        self.send(124, b"\x01")
+        log.info("124 remove quest=%s", quest_id)
+
+    # ---------- 其它 ----------
+
+    def on_quit(self, payload: bytes) -> None:
+        """Cmd 217：回 string(defaultRemind="")，触发 PageIo 优雅断开."""
+        self.send(217, b"\x00\x00")
+
+    def on_ack(self, payload: bytes) -> None:
+        return
+
+    def on_sprite_action(self, payload: bytes) -> None:
+        """Cmd 516 上行：u8 action, u8 packed(GameWorld.java:16158-16163)。
+
+        客户端进服后会以每帧级别重发同一条动作；服务端不回会让它一直刷。
+        回一条自己的 516 广播（GameWorld.java:12888-12907 需要 i32 id + type + actType + packed）。
+        节流到 10Hz，避免回包风暴。
+        """
+        if len(payload) < 2 or not self.role_id:
+            return
+        now = time.monotonic()
+        if now - self._last_action_echo < 0.1:
+            return
+        self._last_action_echo = now
+        w = Writer()
+        w.i32(int(self.role_id))
+        w.u8(3)                 # sprite type: 3 = 玩家
+        w.u8(payload[0])        # actType
+        w.u8(payload[1])        # packed = dir << 5 | action
+        self.send(516, bytes(w.buf))
+
+    def on_ignore(self, payload: bytes) -> None:
+        return
+
+
+class GameServer(socketserver.ThreadingTCPServer):
+    allow_reuse_address = True
+    daemon_threads = True
+
+    def __init__(self, addr, handler, cfg, store, scenes=None, monsters=None):
+        super().__init__(addr, handler)
+        self.cfg = cfg
+        self.store = store
+        self.scenes = scenes
+        self.monsters = monsters or MonsterManager(
+            respawn_seconds=float((cfg or {}).get("respawn_seconds", 8.0))
+        )
+        self._handlers: set = set()
+        self._handlers_lock = threading.Lock()
+        self._stop = threading.Event()
+        self._respawn_thread = threading.Thread(
+            target=self._respawn_loop, daemon=True, name="respawn"
+        )
+        self._respawn_thread.start()
+
+    # ---------- handler registry ----------
+
+    def register_handler(self, handler) -> None:
+        with self._handlers_lock:
+            self._handlers.add(handler)
+
+    def unregister_handler(self, handler) -> None:
+        with self._handlers_lock:
+            self._handlers.discard(handler)
+
+    def broadcast_scene(self, scene_id: int, cmd: int, payload: bytes) -> None:
+        with self._handlers_lock:
+            targets = [h for h in self._handlers if getattr(h, "scene_id", None) == scene_id]
+        for handler in targets:
+            try:
+                handler.send(cmd, payload)
+            except OSError:
+                self.unregister_handler(handler)
+
+    def _respawn_loop(self) -> None:
+        while not self._stop.wait(0.2):
+            for monster in self.monsters.collect_respawns():
+                self.broadcast_scene(
+                    monster.scene_id,
+                    132,
+                    sprite_view_npc_payload(
+                        monster.sprite_id, monster.name, monster.x, monster.y,
+                        obj_id=monster.obj_id, hp=monster.hp,
+                        max_hp=monster.max_hp, grade=monster.grade, can_hit=1,
+                    ),
+                )
+            # 调试期热改 NPC 外形：npcs.json 存盘后无需走位/重登，本循环直接重推 Cmd 132
+            if NPC_CONF.reload_if_changed():
+                with self._handlers_lock:
+                    targets = list(self._handlers)
+                for handler in targets:
+                    if not getattr(handler, "role_id", None):
+                        continue
+                    try:
+                        handler.push_npcs()
+                    except OSError:
+                        self.unregister_handler(handler)
+
+    def server_close(self) -> None:
+        self._stop.set()
+        super().server_close()

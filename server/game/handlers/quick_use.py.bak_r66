@@ -1,0 +1,89 @@
+"""快捷栏自定义（Cmd 34 CHANGE_QUICK_USE_MESSAGE）.
+
+客户端上行：byte cnt + cnt * (byte slot, byte type, int skillId)
+服务端下行：byte result(0=成功) + byte cnt + cnt * (byte slot, RoleQuickAction)
+字段顺序见 GameWorld.java:2383-2398 / 9423-9524。
+"""
+
+from __future__ import annotations
+
+from core.buffer import Reader, Writer
+from zjh.static_conf import load as _load_static
+
+_KEYMAP_CFG = _load_static("skills.json")["keymap"]
+
+
+def _action_payload(slot: int, action_type: int, skill_id: int) -> bytes:
+    w = Writer()
+    w.u8(int(slot) & 0xFF)
+    at = int(action_type) & 0xFF
+    if at == 0xFF:
+        w.u8(0xFF)                         # type=-1 -> 清空该格
+        return w.data()
+    if at in (3, 4):
+        # 物品/表情类快捷项：type + int id + short icon
+        w.u8(at)
+        w.i32(int(skill_id))
+        w.i16(-1)
+        return w.data()
+
+    km = _KEYMAP_CFG
+    w.u8(at)
+    w.i32(int(skill_id))
+    w.u8(int(km["flags"]))
+    w.u8(int(km["self_type"]))
+    w.i16(int(km["misc_id"]))
+    w.i32(int(km["lead_cd"]))
+    w.i32(int(km["cd_final"]))
+    w.i16(int(km["icon"]))
+    if at == 5:
+        w.i16(-1)                          # QUICK_OTHOR_ICONID
+    w.i16(int(km["cast_radius"]))
+    w.i16(int(km["consume_cast_point"]))
+    w.i16(int(km["consume_hp"]))
+    # 客户端 readRoleQuickAction：低 4 位 targetLimit，高 4 位 affectLimit
+    w.u8((int(km["target_limit"]) & 0x0F) | ((int(km["affect_limit"]) & 0x0F) << 4))
+    w.i16(int(km["affect_radius"]))
+    w.u8(int(km["around_radius"]))
+    w.u8(int(km["group_cd_id"]) & 0xFF)
+    w.i32(int(km["cd_time"]))
+    w.u8(int(km["effect_type"]))
+    for _ in range(5):                     # RoleSkillEffectData 其余字段
+        w.u8(0)
+    w.u8(0)                                # 武器限制数
+    w.u8(0)                                # 职业限制数
+    w.u8(0)                                # QUICK_SKILL_Move
+    w.u8(0)                                # QUICK_SKILL_RestCD
+    return w.data()
+
+
+def on_change_quick_use(handler, payload: bytes) -> None:
+    r = Reader(payload)
+    entries: list[tuple[int, int, int]] = []
+    try:
+        count = r.u8()
+        # 客户端快捷栏 QuickAction[23]（GameWorld.java:467），最多 23 格。
+        for _ in range(min(count, 23)):
+            slot = r.u8()
+            action_type = r.u8()
+            skill_id = r.i32()
+            entries.append((slot, action_type, skill_id))
+    except ValueError:
+        handler.send(34, b"\x01")          # 1 = 配置未保存
+        return
+
+    if handler.role_id and entries:
+        stored = handler.store.keymap(handler.role_id)
+        for slot, action_type, skill_id in entries:
+            stored[str(int(slot))] = {
+                "type": int(action_type),
+                "id": int(skill_id),
+            }
+        handler.store.keymap_set(handler.role_id, stored)
+
+    w = Writer()
+    w.u8(0)                                # result = 0 提交成功
+    w.u8(len(entries))
+    for slot, action_type, skill_id in entries:
+        w.raw(_action_payload(slot, action_type, skill_id))
+    handler.send(34, w.data())

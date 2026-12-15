@@ -1,0 +1,32 @@
+# 运行时数据与日志
+server/data/
+server/logs/
+server/.pytest_cache/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+
+# 本地配置备份
+server/config/*.bak*
+*.bak
+*.bak-*
+
+# 大体积产物与第三方工具链
+/work/
+/dist/
+/server_backup_*/
+/采集数据*/
+/tools/bin/
+/tools/out/
+*.apk
+*.idsig
+*.zip
+
+# 签名密钥与临时文件
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+.tmp_*
+$null

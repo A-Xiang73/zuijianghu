@@ -1,0 +1,408 @@
+"""§6.2 game/handlers/scene_move：M3 场景与移动：Cmd 32/10/45/132/133/39/11/516。"""
+
+from __future__ import annotations
+
+import logging
+import time
+from typing import Any
+
+import logging
+
+import random
+
+import socketserver
+
+import threading
+
+import time
+
+from zjh import quests
+
+from game.world.combat_engine import (
+
+    after_fight_payload,
+
+    despawn_payload,
+
+    hpmp_payload,
+
+    reward_payload,
+
+    skill_result_payload,
+
+)
+
+from zjh.constants import (
+
+    DEFAULT_MAP_NAME,
+
+    DEFAULT_OBJ_ID,
+
+    DEFAULT_SCENE_ID,
+
+    JOBS,
+
+    MAX_ROLES,
+
+    valid_looks,
+
+)
+
+from zjh.inventory import (
+
+    BAG_DRUG,
+
+    BAG_MATERIAL,
+
+    BAG_MISC,
+
+    BAG_OUTFIT,
+
+    BAG_QUEST,
+
+    MAX_BAG_SLOTS,
+
+    bag_payload,
+
+    change_outfit_error_payload,
+
+    change_outfit_payload,
+
+    heal_amount,
+
+    item_from_config,
+
+    npc_talk_payload,
+
+    remove_goods_confirm_payload,
+
+    remove_goods_done_payload,
+
+    remove_goods_error_payload,
+
+    update_goods_payload,
+
+)
+
+from zjh.npc_conf import CONF as NPC_CONF
+
+from zjh.menus import function_state_payload
+
+from game.world.scene_manager import SCENE_NPCS, scene_npc_id
+from core.buffer import Reader, Writer
+from core.framing import build_game_response, read_frame
+
+from zjh.resource import build_update_res_frames, resolve_res_root
+
+from game.world.models import (
+
+    create_template_payload,
+
+    decode_move,
+
+    init_constant_payload,
+
+    join_error_payload,
+
+    join_game_payload,
+
+    keymap_payload,
+
+    next_exp,
+
+    role_property_payload,
+
+    scene_payload,
+
+    scene_ready_payload,
+
+    skill_payload,
+
+    sprite_view_npc_payload,
+
+    sprite_view_self_payload,
+
+    system_set_payload,
+
+    write_role_info,
+
+)
+
+from game.world.models import MonsterManager
+
+
+log = logging.getLogger("zjh.game.scene_move")
+
+
+def on_scene_ready(handler, payload: bytes) -> None:
+    """Cmd 10 ENTERSCENE_READY_MESSAGE（GameWorld.java:6750-6799）."""
+    NPC_CONF.reload_if_changed()
+    role = handler.store.role(handler.role_id) if handler.role_id else None
+    dead = bool(role is not None and int(role["hp"]) <= 0)
+    # 传送后客户端会先发 133（旧场景坐标）再发 10；这条日志用来核对
+    # 「Cmd 10 下发的落点」是否被 Cmd 133 覆盖成上一张图的坐标。
+    log.info(
+        "scene_ready role=%s scene=%s pos=(%s,%s) dead=%s",
+        handler.role_id, handler.scene_id, handler.x, handler.y, dead,
+    )
+    # 死亡进场景要带 isDead + deathTitle，否则客户端把角色当活人，
+    # 复活菜单也不会弹（role 6 的 hp=0 可直接复现）。
+    from game.handlers.combat import DEATH_MENU
+
+    handler.send(10, scene_ready_payload(
+        handler.x, handler.y, dead=dead,
+        death_title=getattr(handler, "death_by", "") or "野怪",
+        death_menu=DEATH_MENU,
+    ))
+    handler.push_self_sprite()
+    handler.push_scene_npcs()
+    if getattr(handler.server, "scene_extras", False):
+        from game.handlers import activity
+
+        activity.push_entry_guide(handler)
+
+def push_self_sprite(handler) -> None:
+    """自身 132 必须在 cmd 10 之前发：客户端处理 10 时先 setUser，
+    之后 132 会走“已存在”分支而跳过 gUser.scene 赋值，导致不绘制。"""
+    role = handler.store.role(handler.role_id) if handler.role_id else None
+    if role is not None:
+        equip = handler.store.equip(handler.role_id)
+        handler.send(132, sprite_view_self_payload(role, handler.x, handler.y, equip=equip))
+
+def push_scene_npcs(handler) -> None:
+    """NPC(canHit=0) 与可打怪(canHit=1, hp>0) 分开下发."""
+    npc_coords = handler.push_npcs() or []
+    monsters = handler.server.monsters.ensure_scene(  # type: ignore[attr-defined]
+        handler.scene_id,
+        handler.x,
+        handler.y,
+        scenes=handler.scenes,
+        avoid=npc_coords,
+    )
+    for m in monsters:
+        if not m.alive:
+            continue
+        handler.send(
+            132,
+            sprite_view_npc_payload(
+                m.sprite_id, m.name, m.x, m.y,
+                obj_id=m.obj_id, hp=m.hp, max_hp=m.max_hp,
+                speed=m.speed, grade=m.grade, can_hit=1,
+            ),
+        )
+    if getattr(handler.server, "scene_extras", False):
+        from game.handlers import quest_npc
+
+        handler.send(9, quest_npc.npc_lead_list_payload(handler))
+
+# 野外/副本场景的本地化 NPC：名字按地形主题取，模型按 scene_id 确定性抽取。
+# 目的：不同地图不再刷出同一组 NPC；已配置的城镇仍以 npcs.json 为准。
+_WILD_NPC_NAMES = {
+    "wild": ("猎户", "采药人", "巡山弟子", "货郎", "守夜人", "樵夫",
+             "牧羊人", "说书人", "铸剑师", "游方郎中", "镖师", "渔翁"),
+    "snow": ("守山老人", "猎户", "采药人", "雪原向导", "冰匠", "皮货商",
+             "雪岭哨兵", "凿冰人", "驯鹿人", "温泉掌柜"),
+    "cave": ("采药人", "守洞人", "矿工", "游侠", "盗墓客", "石匠",
+             "炼丹师", "火把贩", "洞穴向导", "拾荒者"),
+    "water": ("渔夫", "船家", "采珠人", "渡口艄公", "织网娘", "水贼降卒",
+              "莲农", "江畔琴师", "鱼贩", "摆渡童子"),
+    "desert": ("商队护卫", "驼夫", "寻宝人", "沙盗降卒", "皮革匠",
+               "绿洲酒保", "占卜师", "向导", "马贩", "盐商"),
+    "demon": ("守夜人", "游侠", "除魔弟子", "驱邪道人", "殓尸人",
+              "符纸商", "夜巡捕快", "血战老兵", "镇魔书生", "守灯人"),
+    "sect": ("门派弟子", "执事", "守卫", "传功长老", "藏书阁童子",
+             "药庐弟子", "演武教头", "山门知客", "杂役", "护法"),
+    "tower": ("守塔人", "试炼向导", "塔灵侍者", "机关匠", "层主随从",
+              "试炼登记官", "疗伤医女", "宝物看守", "残卷商人", "扫塔人"),
+}
+# 只取 objectType=4（人形多层角色）的 objId，见 docs/ASSET-OBJ-INDEX.md。
+_WILD_NPC_OBJS = (
+    1012, 1013, 1014, 1015, 1016, 1017, 1018, 1019, 1020, 1021,
+    1022, 1023, 1024, 1025, 1026, 1027, 1028, 1029, 1030, 1031,
+    1032, 1033, 1034, 1035, 1036, 1037, 1038, 1039, 1040, 1041,
+    1042, 1043, 1044, 1045, 1046, 1047, 1048, 1049, 1052,
+)
+
+
+def _dynamic_scene_npcs(scene_id: int) -> list[tuple[int, int, str, int, int, bool]]:
+    """为没有 scene_npcs 配置的场景生成固定的本地 NPC（同图重登不变）。"""
+    from game.world.models import SCENE_MAP_TYPE, SCENE_NAME, scene_theme
+
+    scene_id = int(scene_id)
+    # 城镇一律走 npcs.json，避免自动生成和手工配置混在一起。
+    if SCENE_MAP_TYPE.get(scene_id) == 2:
+        return []
+    theme = scene_theme(scene_id)
+    names = _WILD_NPC_NAMES.get(theme) or _WILD_NPC_NAMES["wild"]
+    count = 3 if theme in ("wild", "snow", "water", "cave", "desert") else 2
+    rnd = random.Random(scene_id * 3571 + 11)
+    picked = rnd.sample(names, min(count, len(names)))
+    objs = rnd.sample(_WILD_NPC_OBJS, min(count, len(_WILD_NPC_OBJS)))
+    prefix = SCENE_NAME.get(scene_id, "")
+    out: list[tuple[int, int, str, int, int, bool]] = []
+    for i, role in enumerate(picked):
+        label = f"{prefix}{role}" if prefix else str(role)
+        # dx/dy 只是占位，真正的坐标由 pick_spawn_points 给出。
+        out.append((0, 0, label, int(objs[i]), 1, False))
+    return out
+
+
+def _resolve_scene_npcs(handler) -> list[tuple[int, int, str, int, int]]:
+    """计算当前场景所有静态 NPC 的固定世界坐标，确保不进墙/水且不随玩家位置漂移。"""
+    scene_id = int(handler.scene_id)
+    configured = NPC_CONF.for_scene(scene_id)
+    # 未配置的野外/副本不再灌默认新手村 4 人组；否则全图 NPC 长得一模一样。
+    if configured is not None:
+        base_list = configured
+    elif scene_id == DEFAULT_SCENE_ID:
+        base_list = NPC_CONF.npcs or SCENE_NPCS
+    else:
+        base_list = _dynamic_scene_npcs(scene_id)
+
+    # 非默认场景若未在 scene_npcs 单独配置，按该场景 .scn 可行走网格自动生成固定坐标
+    auto_pts: list[tuple[int, int]] = []
+    if configured is None and scene_id != DEFAULT_SCENE_ID and handler.scenes is not None:
+        auto_pts = handler.scenes.pick_spawn_points(
+            scene_id, len(base_list), min_dist=120, seed_offset=1
+        )
+
+    out: list[tuple[int, int, str, int, int]] = []
+    for i, entry in enumerate(base_list):
+        if len(entry) == 6:
+            cx, cy, name, obj_id, grade, is_abs = entry
+        else:
+            cx, cy, name, obj_id, grade = entry
+            is_abs = False
+        if i < len(auto_pts):
+            x, y = auto_pts[i]
+        elif is_abs:
+            x, y = int(cx), int(cy)
+        else:
+            x = max(1, handler.x + int(cx))
+            y = max(1, handler.y + int(cy))
+        # 场景缺 .scn（尚未下载/解析失败）时 auto_pts 为空，动态 NPC 的
+        # 相对坐标 (0,0) 会全部叠在玩家脚下；改成沿玩家身后一字排开。
+        if not is_abs and i >= len(auto_pts):
+            x = max(1, handler.x - 40 - i * 70)
+            y = max(1, handler.y - 70)
+        if handler.scenes is not None and not handler.scenes.is_walkable(scene_id, x, y, margin=0):
+            x, y = handler.scenes.nearest_walkable(scene_id, x, y, margin=1)
+        out.append((x, y, name, obj_id, grade))
+    return out
+
+
+def push_npcs(handler) -> list[tuple[int, int]]:
+    """只重推静态 NPC（Cmd 132 同 id 会走“已存在”分支并 setObjectDataId 换模）."""
+    resolved = _resolve_scene_npcs(handler)
+    stored = handler.store.quests(handler.role_id) if handler.role_id else {}
+    coords: list[tuple[int, int]] = []
+    for i, (x, y, name, obj_id, grade) in enumerate(resolved):
+        sprite_id = scene_npc_id(handler.scene_id, i)
+        coords.append((x, y))
+        flags = quests.npc_flags_for(name, stored)
+        handler.send(
+            132,
+            sprite_view_npc_payload(
+                sprite_id,
+                name,
+                x,
+                y,
+                obj_id=obj_id or DEFAULT_OBJ_ID,
+                grade=grade,
+                can_hit=0,
+                flag=flags,
+            ),
+        )
+    return coords
+
+# ---------- M4 背包 / 任务快照 ----------
+
+def on_move(handler, payload: bytes) -> None:
+    """Cmd 133 上行：更新内存与 SQLite，单人不回包."""
+    move = decode_move(payload)
+    if not move:
+        return
+    # 场景切换期间客户端仍会补发旧场景的移动包（坐标是上一张图的），
+    # 若直接采信会把刚算好的落点覆盖掉；这里记录以便定位。
+    if abs(int(move["x"]) - handler.x) > 400 or abs(int(move["y"]) - handler.y) > 400:
+        log.info(
+            "move jump role=%s scene=%s (%s,%s) -> (%s,%s)",
+            handler.role_id, handler.scene_id, handler.x, handler.y,
+            move["x"], move["y"],
+        )
+    handler.x = int(move["x"])
+    handler.y = int(move["y"])
+    if handler.role_id:
+        handler.store.update_position(handler.role_id, handler.x, handler.y)
+        # 调试钩子：npcs.json 存盘后走一步即重推 Cmd 132 换模，省掉重启+重登
+        if NPC_CONF.reload_if_changed():
+            handler.push_npcs()
+
+def on_property(handler, payload: bytes) -> None:
+    """Cmd 39 ROLE_PROPERTY_MESSAGE（GameWorld.java:6861-6909）."""
+    role = handler.store.role(handler.role_id) if handler.role_id else None
+    if role is None:
+        return
+    handler.send(39, role_property_payload(role))
+
+def on_transfer(handler, payload: bytes) -> None:
+    """Cmd 45 传送门切换：resolve 后直接下发 Cmd 32（GameWorld.java:6801-6809, 6718-6748）."""
+    if not payload:
+        return
+    area_id = payload[0]
+    if handler.scenes is None or not handler.role_id:
+        handler.send(45, b"\x00" + Writer().string("场景数据未加载").data())
+        return
+    target = handler.scenes.resolve(handler.scene_id, area_id)
+    if target is None:
+        handler.send(45, b"\x00" + Writer().string("此处无法传送").data())
+        return
+    src_scene, src_area = handler.scene_id, area_id
+    target_scene, _target_area, x, y = target
+    handler.server.monsters.clear_aggro_for(handler.role_id)  # type: ignore[attr-defined]
+    handler.scene_id = int(target_scene)
+    handler.x, handler.y = int(x), int(y)
+    log.info(
+        "transfer role=%s %s#%s -> %s#%s spawn=(%s,%s)",
+        handler.role_id, src_scene, src_area, target_scene, _target_area, x, y,
+    )
+    handler.store.update_position(handler.role_id, handler.x, handler.y, handler.scene_id)
+    handler.send(32, scene_payload(handler.scene_id, handler.map_name(handler.scene_id), "传送中…"))
+
+# ---------- M4 战斗 ----------
+
+def on_sprite_action(handler, payload: bytes) -> None:
+    """Cmd 516 上行：u8 action, u8 packed(GameWorld.java:16158-16163)。
+
+    客户端进服后会以每帧级别重发同一条动作；服务端不回会让它一直刷。
+    回一条自己的 516 广播（GameWorld.java:12888-12907 需要 i32 id + type + actType + packed）。
+    节流到 10Hz，避免回包风暴。
+    """
+    if len(payload) < 2 or not handler.role_id:
+        return
+    now = time.monotonic()
+    if now - handler._last_action_echo < 0.1:
+        return
+    handler._last_action_echo = now
+    w = Writer()
+    w.i32(int(handler.role_id))
+    w.u8(3)                 # sprite type: 3 = 玩家
+    w.u8(payload[0])        # actType
+    w.u8(payload[1])        # packed = dir << 5 | action
+    handler.send(516, bytes(w.buf))
+
+def on_update_res(handler, payload: bytes) -> None:
+    """Cmd 11 REQUEST_UPDATE_RES_MESSAGE → 逐条回 Cmd 11（GameWorld.java:4123）。
+
+    客户端 switch 只有 case 11: processUpdateResMessage()，没有 case 12。
+    不回 Cmd 11 会让客户端的 updatingDataIndexInfoMap 残留，之后每次 Cmd 32
+    进场（特别是 Cmd 45 跨图传送）都卡在「读取中...0%」。
+    """
+    res_root = resolve_res_root(getattr(handler.server, "cfg", None))
+    frames = build_update_res_frames(payload, res_root)
+    for frame in frames:
+        handler.send(11, frame)
+    log.info(
+        "game res update req=%s frames=%d root=%s",
+        payload[:24].hex(), len(frames), res_root,
+    )

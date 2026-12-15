@@ -1,0 +1,70 @@
+"""§6.2 game/router：Game Cmd 分发注册表。
+
+未注册的 Cmd 由调用方记录完整 hex 后忽略（见 GameHandler.dispatch）。
+"""
+
+from __future__ import annotations
+
+COMMANDS = {
+    277: "on_login",
+    20: "on_role_list",
+    18: "on_role_template",
+    16: "on_create_role",
+    22: "on_delete_role",
+    6: "on_join_game",
+    10: "on_scene_ready",
+    133: "on_move",
+    39: "on_property",
+    45: "on_transfer",
+    136: "on_sprite_skill",
+    131: "on_use_drug",
+    143: "on_skill_lead",
+    34: "on_change_quick_use",
+    40: "on_relive",
+    118: "on_quest_details",
+    120: "on_npc_func_list",
+    121: "on_quest_talk",
+    122: "on_accept_quest",
+    123: "on_deliver_quest",
+    125: "on_quest_list",
+    24: "on_change_outfit",
+    38: "on_remove_goods",
+    73: "on_npc_talk",
+    124: "on_remove_quest",
+    217: "on_quit",
+    1: "on_ack",
+    885: "on_boss_skills",
+    516: "on_sprite_action",
+    11: "on_update_res",
+    43: "on_goods_detail",
+    173: "on_goods_pay_menu",
+    498: "on_star_deal",
+    726: "on_first_recharge",
+    727: "on_recharge_favorable",
+    728: "on_recharge_activity_list",
+    734: "on_first_recharge_flag",
+    8: "on_npc_lead",
+    46: "on_friends_list",
+    74: "on_npc_buy",
+    75: "on_npc_trade_list",
+    76: "on_npc_sale",
+    160: "on_chat",
+    274: "on_ranking_menu",
+    297: "on_activity_menu",
+    362: "on_attr_title",
+    497: "on_ignore",
+    504: "on_quest_quick_lead",
+    295: "on_ignore",
+    625: "on_ignore",
+    12: "on_ignore",
+    207: "on_ignore",
+}
+
+
+def resolve(target, cmd: int):
+    """返回 target 上对应的处理方法；未注册返回 None。"""
+    name = COMMANDS.get(cmd)
+    return getattr(target, name) if name else None
+
+
+__all__ = ["COMMANDS", "resolve"]

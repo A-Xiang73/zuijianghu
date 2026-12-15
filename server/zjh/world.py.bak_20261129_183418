@@ -1,0 +1,151 @@
+"""场景怪物状态：出生、扣血、死亡与原地重生.
+
+怪物只存在于内存，重启后按模板重新生成；掉落物入库由 inventory/store 负责。
+objDataId 全部取自 work/res/resources/data/obj/ 下真实存在的 .obj。
+"""
+
+from __future__ import annotations
+
+import threading
+import time
+from dataclasses import dataclass, field
+
+
+# 真实存在的模型 id（work/res/resources/data/obj/<id>.obj）
+# 按 4 只怪顺序（山贼/野狼/毒蛛/流寇）各取一个造型。
+# 选型两条硬条件：
+#   1) bound 必须覆盖整个身体（高 ≥ 35）。客户端 GameWorld.isSpriteClicked 用
+#      bound 做屏幕 AABB 判定，并把小于 35px 的边居中夹到 35；24xxx 段里
+#      24902/24802/24908 的 boundH 只有 8，判定框整体偏到头顶，点击打不中。
+#   2) 体型跟玩家（约 65px 高）接近，太大一圈会把整队糊在一起看不清。
+# 下面 4 个 bound 依次是 48x79 / 23x49 / 46x72 / 35x65。
+MONSTER_OBJ_IDS = (24538, 24622, 24513, 24517)
+
+# 每个场景生成 4 只，围绕进场景时的角色坐标分布。
+# 半径 90~120：上一版 ±18 时 4 只怪叠在角色身上，名字/血条连成一片，
+# 点击也选不中后排；拉到一屏内互不重叠的距离。
+SPAWN_OFFSETS = ((96, 56), (-48, -92), (-112, 44), (52, 104))
+
+
+@dataclass
+class Monster:
+    sprite_id: int
+    scene_id: int
+    index: int
+    obj_id: int
+    name: str
+    grade: int
+    x: int
+    y: int
+    max_hp: int
+    hp: int
+    exp: int
+    money: int
+    home_x: int
+    home_y: int
+    alive: bool = True
+    respawn_at: float = 0.0
+    drop: dict = field(default_factory=dict)
+
+
+class MonsterManager:
+    def __init__(self, respawn_seconds: float = 8.0, clock=time.monotonic):
+        self.respawn_seconds = float(respawn_seconds)
+        self._clock = clock
+        self._lock = threading.Lock()
+        self._scenes: dict[int, list[Monster]] = {}
+
+    # ---------- spawn ----------
+
+    def ensure_scene(self, scene_id: int, base_x: int, base_y: int) -> list[Monster]:
+        scene_id = int(scene_id)
+        with self._lock:
+            if scene_id in self._scenes:
+                return list(self._scenes[scene_id])
+            base_x = max(20, min(1980, int(base_x)))
+            base_y = max(20, min(1980, int(base_y)))
+            out: list[Monster] = []
+            for i, (dx, dy) in enumerate(SPAWN_OFFSETS):
+                x = max(10, min(1990, base_x + dx))
+                y = max(10, min(1990, base_y + dy))
+                grade = 1 + i % 3
+                hp = 60 + 20 * (i % 3)
+                out.append(
+                    Monster(
+                        sprite_id=800000 + scene_id * 100 + i,
+                        scene_id=scene_id,
+                        index=i,
+                        obj_id=MONSTER_OBJ_IDS[i % len(MONSTER_OBJ_IDS)],
+                        name=("山贼", "野狼", "毒蛛", "流寇")[i % 4],
+                        grade=grade,
+                        x=x,
+                        y=y,
+                        max_hp=hp,
+                        hp=hp,
+                        exp=40 + 10 * i,
+                        money=20 + 5 * i,
+                        home_x=x,
+                        home_y=y,
+                        drop={"type": 1, "id": 100001, "name": "金创药",
+                              "icon": 1001, "num": 1, "sub_type": 0},
+                    )
+                )
+            self._scenes[scene_id] = out
+            return list(out)
+
+    def scene(self, scene_id: int) -> list[Monster]:
+        with self._lock:
+            return list(self._scenes.get(int(scene_id), ()))
+
+    def alive(self, scene_id: int) -> list[Monster]:
+        return [m for m in self.scene(scene_id) if m.alive]
+
+    def get(self, sprite_id: int) -> Monster | None:
+        with self._lock:
+            for monsters in self._scenes.values():
+                for m in monsters:
+                    if m.sprite_id == int(sprite_id):
+                        return m
+        return None
+
+    # ---------- combat ----------
+
+    def damage(self, sprite_id: int, amount: int) -> tuple[Monster | None, bool]:
+        """扣血，返回 (怪物, 本次是否击杀)。"""
+        with self._lock:
+            monster = None
+            for monsters in self._scenes.values():
+                for m in monsters:
+                    if m.sprite_id == int(sprite_id):
+                        monster = m
+                        break
+                if monster:
+                    break
+            if monster is None or not monster.alive:
+                return monster, False
+            monster.hp = max(0, monster.hp - max(1, int(amount)))
+            if monster.hp == 0:
+                monster.alive = False
+                monster.respawn_at = self._clock() + self.respawn_seconds
+                return monster, True
+            return monster, False
+
+    # ---------- respawn ----------
+
+    def collect_respawns(self) -> list[Monster]:
+        now = self._clock()
+        revived: list[Monster] = []
+        with self._lock:
+            for monsters in self._scenes.values():
+                for m in monsters:
+                    if not m.alive and m.respawn_at <= now:
+                        m.alive = True
+                        m.hp = m.max_hp
+                        m.x, m.y = m.home_x, m.home_y
+                        m.respawn_at = 0.0
+                        revived.append(m)
+        return revived
+
+    def reset(self) -> None:
+        with self._lock:
+            self._scenes.clear()

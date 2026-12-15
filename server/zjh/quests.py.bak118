@@ -1,0 +1,129 @@
+"""最小任务闭环：120/121/122/123/125/42.
+
+RoleQuest 字段顺序依据 GameWorld.getFunctioRoleQuest (GameWorld.java:1282-1327)；
+各报文解析点：
+  120 processNpcFunctionListMessage (GameWorld.java:5444-5521)
+  121 processNpcQuestTalkMessage   (GameWorld.java:6123-6154)
+  122 processAcceptMissionMessage  (GameWorld.java:1855-1880)
+  123 processDeliverMissionMessage (GameWorld.java:2608-2665)
+  125 processRoleQuestListMessage  (GameWorld.java:6930-6944)
+  42  processRoleQuestUpDateMessage(GameWorld.java:6959-7011)
+"""
+
+from __future__ import annotations
+
+from .protocol import Writer
+
+QUEST_ID = 100001
+QUEST_NAME = "初入江湖"
+QUEST_TOTAL = 3
+QUEST_REWARD_EXP = 120
+QUEST_REWARD_MONEY = 200
+QUEST_NPC_NAME = "村口守卫"
+
+
+def write_role_quest(
+    w: Writer,
+    quest_id: int,
+    state: int,
+    progress: int,
+    *,
+    npc_name: str = QUEST_NPC_NAME,
+    npc_x: int = 0,
+    npc_y: int = 0,
+    total: int = QUEST_TOTAL,
+) -> None:
+    w.u8(0)                       # type：0=主线/普通
+    w.i32(int(quest_id))
+    w.u8(1)                       # starLevel
+    w.string(QUEST_NAME)
+    w.string("村口近来不太平，去击败三只山贼再回来复命。")
+    w.u8(1)                       # level
+    w.u8(int(state) & 0x0F)       # bit7 typeTime / bit6 normalType / bit5 shareFlag 全 0
+    w.u8(1)                       # finishCondition count
+    w.string("击杀山贼")
+    w.i32(int(total))
+    w.i32(min(int(progress), int(total)))
+    w.string("只")
+    w.u8(1)                       # npc count
+    w.string(npc_name)
+    w.i16(int(npc_x))
+    w.i16(int(npc_y))
+    w.i16(0)
+
+
+def role_quest_payload(quest_id=QUEST_ID, state=0, progress=0,
+                       npc_name=QUEST_NPC_NAME, npc_x=0, npc_y=0) -> bytes:
+    w = Writer()
+    write_role_quest(w, quest_id, state, progress, npc_name=npc_name,
+                     npc_x=npc_x, npc_y=npc_y)
+    return w.data()
+
+
+def npc_func_list_payload(welcome: str, groups: list[list[tuple[int, str]]]) -> bytes:
+    """120：welcome + 5 组任务槽 + short funcCnt(0)。"""
+    w = Writer()
+    w.string(welcome)
+    for idx in range(5):
+        items = groups[idx] if idx < len(groups) else []
+        w.u8(len(items))
+        for quest_id, name in items:
+            w.i32(int(quest_id))
+            w.string(name)
+            if idx in (0, 3, 4):
+                w.u8(1)               # ZhuXian：1=主线，不追加 [任务]
+    w.u16(0)                      # 功能菜单数量
+    return w.data()
+
+
+def quest_talk_payload(text: str, npc_id: int) -> bytes:
+    """121：byte 0 + 对话文本 + int npcId + ReadNpcFlagFuction(0)。"""
+    w = Writer()
+    w.u8(0)
+    w.string(text)
+    w.i32(int(npc_id))
+    w.u8(0)
+    return w.data()
+
+
+def accept_payload(ok: bool, quest: bytes = b"", error: str = "") -> bytes:
+    """122：成功 byte 0 + RoleQuest；失败 byte 1 + string。"""
+    if ok:
+        return b"\x00" + quest
+    w = Writer()
+    w.u8(1)
+    w.string(error or "无法接取该任务")
+    return w.data()
+
+
+def deliver_payload(next_quest_id: int = 0) -> bytes:
+    """123：byte 0 + int nextQuestId(0=无后续)。"""
+    w = Writer()
+    w.u8(0)
+    w.i32(int(next_quest_id))
+    return w.data()
+
+
+def quest_list_payload(items: list[bytes]) -> bytes:
+    """125：byte daily0, daily1, maxNum(20), cnt + RoleQuest[]。"""
+    w = Writer()
+    w.u8(0)
+    w.u8(0)
+    w.u8(20)
+    w.u8(len(items))
+    for item in items:
+        w.raw(item)
+    return w.data()
+
+
+def quest_update_payload(quest_id: int, state: int, progress: int,
+                         npc_id: int, total: int = QUEST_TOTAL) -> bytes:
+    """42：int questId, byte state, byte condCnt, int[] cur, int npcId, flags。"""
+    w = Writer()
+    w.i32(int(quest_id))
+    w.u8(int(state) & 0xFF)
+    w.u8(1)
+    w.i32(min(int(progress), int(total)))
+    w.i32(int(npc_id))
+    w.u8(0)                       # ReadNpcFlagFuction：flagCnt=0
+    return w.data()

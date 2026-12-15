@@ -1,0 +1,2605 @@
+{
+ "900321": {
+  "id": 900321,
+  "name": "气吞山河称号",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 20000,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "气吞山河称号\n类型：宝物\n关联称号：气吞山河",
+  "detail": true
+ },
+ "901004": {
+  "id": 901004,
+  "name": "白马",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 100,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "移速增加21%",
+  "detail": true
+ },
+ "901000": {
+  "id": 901000,
+  "name": "棕马",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 200,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "移速增加21%",
+  "detail": true
+ },
+ "901003": {
+  "id": 901003,
+  "name": "乌雅马",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 500,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "移速增加28%",
+  "detail": true
+ },
+ "901002": {
+  "id": 901002,
+  "name": "金甲战马",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 3800,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "移速增加28%",
+  "detail": true
+ },
+ "901001": {
+  "id": 901001,
+  "name": "熊猫",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 30000,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "移速增加29.75%",
+  "detail": true
+ },
+ "901005": {
+  "id": 901005,
+  "name": "炽焰青骢马",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 2800,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "移速增加28%",
+  "detail": true
+ },
+ "901019": {
+  "id": 901019,
+  "name": "圣域独角兽",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 3800,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "移速增加26.25%",
+  "detail": true
+ },
+ "901020": {
+  "id": 901020,
+  "name": "霜刃豹",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 6800,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "移速增加29.75%",
+  "detail": true
+ },
+ "901006": {
+  "id": 901006,
+  "name": "剑齿虎",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 6800,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "移速增加29.75%",
+  "detail": true
+ },
+ "901008": {
+  "id": 901008,
+  "name": "新春舞狮",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 12800,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "移速增加28%",
+  "detail": true
+ },
+ "901009": {
+  "id": 901009,
+  "name": "魔甲玄豹",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 6800,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "移速增加29.75%",
+  "detail": true
+ },
+ "901018": {
+  "id": 901018,
+  "name": "龙驹",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 9800,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "移速增加26.25%",
+  "detail": true
+ },
+ "900552": {
+  "id": 900552,
+  "name": "金发游侠",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 9800,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "金发游侠\n类型：宝物\n金发游侠；男女通用；首次穿戴绑定；不改变装备属性。",
+  "detail": true
+ },
+ "900556": {
+  "id": 900556,
+  "name": "七夕",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 12800,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "七夕\n类型：宝物\n七夕；男女通用；首次穿戴绑定；不改变装备属性。",
+  "detail": true
+ },
+ "900559": {
+  "id": 900559,
+  "name": "泳装",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 5800,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "泳装\n类型：宝物\n泳装；男女通用；首次穿戴绑定；不改变装备属性。",
+  "detail": true
+ },
+ "900561": {
+  "id": 900561,
+  "name": "新春时装",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 5800,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "新春时装\n类型：宝物\n新春时装；男女通用；首次穿戴绑定；不改变装备属性。",
+  "detail": true
+ },
+ "900562": {
+  "id": 900562,
+  "name": "除夕时装",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 5800,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "除夕时装\n类型：宝物\n除夕时装；男女通用；首次穿戴绑定；不改变装备属性。",
+  "detail": true
+ },
+ "900563": {
+  "id": 900563,
+  "name": "情人节时装",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 12800,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "情人节时装\n类型：宝物\n情人节时装；男女通用；首次穿戴绑定；不改变装备属性。",
+  "detail": true
+ },
+ "900567": {
+  "id": 900567,
+  "name": "龙凤时装",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 12800,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "龙凤时装\n类型：宝物\n龙凤时装；男女通用；首次穿戴绑定；不改变装备属性。",
+  "detail": true
+ },
+ "900568": {
+  "id": 900568,
+  "name": "精灵礼服",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 9800,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "精灵礼服\n类型：宝物\n精灵礼服；男女通用；首次穿戴绑定；不改变装备属性。",
+  "detail": true
+ },
+ "900569": {
+  "id": 900569,
+  "name": "红色暴徒",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 7800,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "红色暴徒\n类型：宝物\n红色暴徒；男女通用；首次穿戴绑定；不改变装备属性。",
+  "detail": true
+ },
+ "900421": {
+  "id": 900421,
+  "name": "五行洗练符",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 1500,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "五行洗练符\n类型：宝物",
+  "detail": true
+ },
+ "900301": {
+  "id": 900301,
+  "name": "太上六壬明鉴符阴经·太阴卷",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 2000,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "太上六壬明鉴符阴经·太阴卷\n类型：宝物",
+  "detail": true
+ },
+ "900302": {
+  "id": 900302,
+  "name": "太上六壬明鉴符阴经·混元卷",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 2000,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "太上六壬明鉴符阴经·混元卷\n类型：宝物",
+  "detail": true
+ },
+ "900303": {
+  "id": 900303,
+  "name": "太上六壬明鉴符阴经·纯阳卷",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 2000,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "太上六壬明鉴符阴经·纯阳卷\n类型：宝物",
+  "detail": true
+ },
+ "900424": {
+  "id": 900424,
+  "name": "大还丹",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 500,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "大还丹\n类型：宝物\n使用增加修为：500",
+  "detail": true
+ },
+ "900425": {
+  "id": 900425,
+  "name": "精气丹",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 500,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "精气丹\n类型：宝物\n使用增加真气：500",
+  "detail": true
+ },
+ "900427": {
+  "id": 900427,
+  "name": "悟性丹",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 1000,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "悟性丹\n类型：宝物\n请在宠物界面选择宠物后使用。",
+  "detail": true
+ },
+ "900411": {
+  "id": 900411,
+  "name": "轻功丹",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 10,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "轻功丹\n类型：宝物",
+  "detail": true
+ },
+ "900412": {
+  "id": 900412,
+  "name": "福袋",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 50,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "福袋\n类型：宝物\n使用等级：25级。",
+  "detail": true
+ },
+ "900417": {
+  "id": 900417,
+  "name": "祈福香",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 150,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "祈福香\n类型：宝物\n使用等级：25级。",
+  "detail": true
+ },
+ "900429": {
+  "id": 900429,
+  "name": "复仇令",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 500,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "复仇令\n类型：宝物\n在仇人录中选择追踪使用，成功传送消耗1枚。\n仇人在安全区域禁止使用。",
+  "detail": true
+ },
+ "900444": {
+  "id": 900444,
+  "name": "清目香",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 500,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "清目香\n类型：宝物\n永久增加50点读书体力上限，最高500。使用时不恢复当前体力；每日中午恢复100点，可累积至上限。",
+  "detail": true
+ },
+ "900451": {
+  "id": 900451,
+  "name": "黑玉断续膏（1级）",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 100,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "黑玉断续膏（1级）\n类型：宝物\n生命储备额度：1000000",
+  "detail": true
+ },
+ "900452": {
+  "id": 900452,
+  "name": "黑玉断续膏（2级）",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 500,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "黑玉断续膏（2级）\n类型：宝物\n生命储备额度：5000000",
+  "detail": true
+ },
+ "900453": {
+  "id": 900453,
+  "name": "黑玉断续膏（3级）",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 1000,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "黑玉断续膏（3级）\n类型：宝物\n生命储备额度：10000000",
+  "detail": true
+ },
+ "900454": {
+  "id": 900454,
+  "name": "黑玉断续膏（4级）",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 1500,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "黑玉断续膏（4级）\n类型：宝物\n生命储备额度：50000000",
+  "detail": true
+ },
+ "900455": {
+  "id": 900455,
+  "name": "黑玉断续膏（5级）",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 2000,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "黑玉断续膏（5级）\n类型：宝物\n生命储备额度：100000000",
+  "detail": true
+ },
+ "900456": {
+  "id": 900456,
+  "name": "九华玉露液（1级）",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 100,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "九华玉露液（1级）\n类型：宝物\n内力储备额度：1000000",
+  "detail": true
+ },
+ "900457": {
+  "id": 900457,
+  "name": "九华玉露液（2级）",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 500,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "九华玉露液（2级）\n类型：宝物\n内力储备额度：5000000",
+  "detail": true
+ },
+ "900458": {
+  "id": 900458,
+  "name": "九华玉露液（3级）",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 1000,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "九华玉露液（3级）\n类型：宝物\n内力储备额度：10000000",
+  "detail": true
+ },
+ "900459": {
+  "id": 900459,
+  "name": "九华玉露液（4级）",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 1500,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "九华玉露液（4级）\n类型：宝物\n内力储备额度：50000000",
+  "detail": true
+ },
+ "900460": {
+  "id": 900460,
+  "name": "九华玉露液（5级）",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 2000,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "九华玉露液（5级）\n类型：宝物\n内力储备额度：100000000",
+  "detail": true
+ },
+ "900731": {
+  "id": 900731,
+  "name": "赎罪符",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 1000,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "使用后减少10点恶名，最低减至0点。恶名为0时保留此符。",
+  "detail": true
+ },
+ "900103": {
+  "id": 900103,
+  "name": "一级保底符",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 70,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "一级保底符\n类型：材料\n默认合成：2个合成1个二级保底符\n合成等级：1",
+  "detail": true
+ },
+ "900170": {
+  "id": 900170,
+  "name": "二级保底符",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 140,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "二级保底符\n类型：材料\n默认合成：2个合成1个三级保底符\n合成等级：1",
+  "detail": true
+ },
+ "900171": {
+  "id": 900171,
+  "name": "三级保底符",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 280,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "三级保底符\n类型：材料\n默认合成：2个合成1个四级保底符\n合成等级：1",
+  "detail": true
+ },
+ "900172": {
+  "id": 900172,
+  "name": "四级保底符",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 560,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "四级保底符\n类型：材料\n默认合成：2个合成1个五级保底符\n合成等级：1",
+  "detail": true
+ },
+ "900173": {
+  "id": 900173,
+  "name": "五级保底符",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 1120,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "五级保底符\n类型：材料",
+  "detail": true
+ },
+ "900104": {
+  "id": 900104,
+  "name": "一级升级符",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 50,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "一级升级符\n类型：材料\n默认合成：2个合成1个二级升级符\n合成等级：1",
+  "detail": true
+ },
+ "900159": {
+  "id": 900159,
+  "name": "幻星沙",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 200,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "幻星沙\n类型：材料",
+  "detail": true
+ },
+ "900160": {
+  "id": 900160,
+  "name": "银星沙",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 200,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "银星沙\n类型：材料",
+  "detail": true
+ },
+ "980100": {
+  "id": 980100,
+  "name": "一級紅榴石",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 100,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "一級紅榴石\n类型：材料\n外功強度 + 15\n默认合成：5个合成1个二級紅榴石\n合成等级：25",
+  "detail": true
+ },
+ "980102": {
+  "id": 980102,
+  "name": "三級紅榴石",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 2500,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "三級紅榴石\n类型：材料\n外功強度 + 67\n默认合成：5个合成1个四級紅榴石\n合成等级：25",
+  "detail": true
+ },
+ "980105": {
+  "id": 980105,
+  "name": "一級橙晶石",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 100,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "一級橙晶石\n类型：材料\n內功傷害 + 9\n默认合成：5个合成1个二級橙晶石\n合成等级：25",
+  "detail": true
+ },
+ "980107": {
+  "id": 980107,
+  "name": "三級橙晶石",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 2500,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "三級橙晶石\n类型：材料\n內功傷害 + 40\n默认合成：5个合成1个四級橙晶石\n合成等级：25",
+  "detail": true
+ },
+ "980110": {
+  "id": 980110,
+  "name": "一級黃耀石",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 100,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "一級黃耀石\n类型：材料\n內功傷害 + 4\n最大氣血值 + 37\n默认合成：5个合成1个二級黃耀石\n合成等级：25",
+  "detail": true
+ },
+ "980112": {
+  "id": 980112,
+  "name": "三級黃耀石",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 2500,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "三級黃耀石\n类型：材料\n內功傷害 + 18\n最大氣血值 + 166\n默认合成：5个合成1个四級黃耀石\n合成等级：25",
+  "detail": true
+ },
+ "980115": {
+  "id": 980115,
+  "name": "一級綠松石",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 100,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "一級綠松石\n类型：材料\n最大氣血值 + 37\n護甲 + 75\n默认合成：5个合成1个二級綠松石\n合成等级：25",
+  "detail": true
+ },
+ "980117": {
+  "id": 980117,
+  "name": "三級綠松石",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 2500,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "三級綠松石\n类型：材料\n最大氣血值 + 176\n護甲 + 356\n默认合成：5个合成1个四級綠松石\n合成等级：25",
+  "detail": true
+ },
+ "980120": {
+  "id": 980120,
+  "name": "一級青碧石",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 100,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "一級青碧石\n类型：材料\n最大氣血值 + 37\n通用內功抗性 + 37\n默认合成：5个合成1个二級青碧石\n合成等级：25",
+  "detail": true
+ },
+ "980122": {
+  "id": 980122,
+  "name": "三級青碧石",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 2500,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "三級青碧石\n类型：材料\n最大氣血值 + 176\n通用內功抗性 + 176\n默认合成：5个合成1个四級青碧石\n合成等级：25",
+  "detail": true
+ },
+ "980125": {
+  "id": 980125,
+  "name": "一級海藍石",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 100,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "一級海藍石\n类型：材料\n最大氣血值 + 85\n默认合成：5个合成1个二級海藍石\n合成等级：25",
+  "detail": true
+ },
+ "980127": {
+  "id": 980127,
+  "name": "三級海藍石",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 2500,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "三級海藍石\n类型：材料\n最大氣血值 + 404\n默认合成：5个合成1个四級海藍石\n合成等级：25",
+  "detail": true
+ },
+ "980130": {
+  "id": 980130,
+  "name": "一級紫金石",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 100,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "一級紫金石\n类型：材料\n外功強度 + 8\n最大氣血值 + 37\n默认合成：5个合成1个二級紫金石\n合成等级：25",
+  "detail": true
+ },
+ "980132": {
+  "id": 980132,
+  "name": "三級紫金石",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 2500,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "三級紫金石\n类型：材料\n外功強度 + 36\n最大氣血值 + 166\n默认合成：5个合成1个四級紫金石\n合成等级：25",
+  "detail": true
+ },
+ "900116": {
+  "id": 900116,
+  "name": "新手打孔符",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 50,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "新手打孔符\n类型：材料",
+  "detail": true
+ },
+ "980140": {
+  "id": 980140,
+  "name": "乾装打孔符",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 100,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "乾装打孔符\n类型：材料",
+  "detail": true
+ },
+ "980141": {
+  "id": 980141,
+  "name": "兑装打孔符",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 200,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "兑装打孔符\n类型：材料",
+  "detail": true
+ },
+ "980142": {
+  "id": 980142,
+  "name": "震装打孔符",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 300,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "震装打孔符\n类型：材料",
+  "detail": true
+ },
+ "980143": {
+  "id": 980143,
+  "name": "巽装打孔符",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 500,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "巽装打孔符\n类型：材料",
+  "detail": true
+ },
+ "980147": {
+  "id": 980147,
+  "name": "镔铁钻",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 1500,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "镔铁钻\n类型：材料",
+  "detail": true
+ },
+ "980205": {
+  "id": 980205,
+  "name": "血魂",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 200,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "血魂\n类型：材料",
+  "detail": true
+ },
+ "980204": {
+  "id": 980204,
+  "name": "狂魂",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 200,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "狂魂\n类型：材料",
+  "detail": true
+ },
+ "980203": {
+  "id": 980203,
+  "name": "灵魂",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 200,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "灵魂\n类型：材料",
+  "detail": true
+ },
+ "980202": {
+  "id": 980202,
+  "name": "佛魂",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 200,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "佛魂\n类型：材料",
+  "detail": true
+ },
+ "980201": {
+  "id": 980201,
+  "name": "裂魂",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 200,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "裂魂\n类型：材料",
+  "detail": true
+ },
+ "980200": {
+  "id": 980200,
+  "name": "道魂",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 200,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "道魂\n类型：材料",
+  "detail": true
+ },
+ "980208": {
+  "id": 980208,
+  "name": "御魂",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 200,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "御魂\n类型：材料",
+  "detail": true
+ },
+ "980207": {
+  "id": 980207,
+  "name": "惊魂",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 200,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "惊魂\n类型：材料",
+  "detail": true
+ },
+ "980206": {
+  "id": 980206,
+  "name": "破魂",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 200,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "破魂\n类型：材料",
+  "detail": true
+ },
+ "900422": {
+  "id": 900422,
+  "name": "腰饰雕琢符",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 1500,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "腰饰雕琢符\n类型：材料",
+  "detail": true
+ },
+ "900423": {
+  "id": 900423,
+  "name": "背饰雕琢符",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 2000,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "背饰雕琢符\n类型：材料",
+  "detail": true
+ },
+ "900443": {
+  "id": 900443,
+  "name": "秘银石",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 200,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "秘银石\n类型：材料\n腰饰和背饰熔炼道具。",
+  "detail": true
+ },
+ "900461": {
+  "id": 900461,
+  "name": "普通合成符",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 500,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "普通合成符\n类型：材料\n朱砂凝纹，灵光聚石。合成产物为四级及以下宝石时，每颗消耗一张。",
+  "detail": true
+ },
+ "900462": {
+  "id": 900462,
+  "name": "高级合成符",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 1000,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 0,
+  "menuName": "装备材料道具",
+  "desc": "高级合成符\n类型：材料\n玄纹藏辉，凝炼璀璨。高阶合成产物为四级及以下宝石时，每颗消耗一张。",
+  "detail": true
+ },
+ "900161": {
+  "id": 900161,
+  "name": "二级升级符",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 100,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 20,
+  "menuName": "装备材料道具/强化道具类",
+  "desc": "二级升级符\n类型：材料\n默认合成：2个合成1个三级升级符\n合成等级：1",
+  "detail": true
+ },
+ "900162": {
+  "id": 900162,
+  "name": "三级升级符",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 200,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 20,
+  "menuName": "装备材料道具/强化道具类",
+  "desc": "三级升级符\n类型：材料\n默认合成：2个合成1个四级升级符\n合成等级：1",
+  "detail": true
+ },
+ "900163": {
+  "id": 900163,
+  "name": "四级升级符",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 400,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 20,
+  "menuName": "装备材料道具/强化道具类",
+  "desc": "四级升级符\n类型：材料\n默认合成：2个合成1个五级升级符\n合成等级：1",
+  "detail": true
+ },
+ "900164": {
+  "id": 900164,
+  "name": "五级升级符",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 800,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 20,
+  "menuName": "装备材料道具/强化道具类",
+  "desc": "五级升级符\n类型：材料\n默认合成：2个合成1个六级升级符\n合成等级：1",
+  "detail": true
+ },
+ "900165": {
+  "id": 900165,
+  "name": "六级升级符",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 1600,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 20,
+  "menuName": "装备材料道具/强化道具类",
+  "desc": "六级升级符\n类型：材料\n默认合成：2个合成1个七级升级符\n合成等级：1",
+  "detail": true
+ },
+ "900166": {
+  "id": 900166,
+  "name": "七级升级符",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 3200,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 20,
+  "menuName": "装备材料道具/强化道具类",
+  "desc": "七级升级符\n类型：材料\n默认合成：2个合成1个八级升级符\n合成等级：1",
+  "detail": true
+ },
+ "900167": {
+  "id": 900167,
+  "name": "八级升级符",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 6400,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 20,
+  "menuName": "装备材料道具/强化道具类",
+  "desc": "八级升级符\n类型：材料",
+  "detail": true
+ },
+ "900102": {
+  "id": 900102,
+  "name": "一级精炼石",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 100,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 20,
+  "menuName": "装备材料道具/强化道具类",
+  "desc": "一级精炼石\n类型：材料\n默认合成：2个合成1个二级精炼石\n合成等级：1",
+  "detail": true
+ },
+ "900144": {
+  "id": 900144,
+  "name": "二级精炼石",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 200,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 20,
+  "menuName": "装备材料道具/强化道具类",
+  "desc": "二级精炼石\n类型：材料\n默认合成：2个合成1个三级精炼石\n合成等级：1",
+  "detail": true
+ },
+ "900145": {
+  "id": 900145,
+  "name": "三级精炼石",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 400,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 20,
+  "menuName": "装备材料道具/强化道具类",
+  "desc": "三级精炼石\n类型：材料\n默认合成：2个合成1个四级精炼石\n合成等级：1",
+  "detail": true
+ },
+ "900146": {
+  "id": 900146,
+  "name": "四级精炼石",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 800,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 20,
+  "menuName": "装备材料道具/强化道具类",
+  "desc": "四级精炼石\n类型：材料\n默认合成：2个合成1个五级精炼石\n合成等级：1",
+  "detail": true
+ },
+ "900147": {
+  "id": 900147,
+  "name": "五级精炼石",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 1600,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 20,
+  "menuName": "装备材料道具/强化道具类",
+  "desc": "五级精炼石\n类型：材料\n默认合成：2个合成1个六级精炼石\n合成等级：1",
+  "detail": true
+ },
+ "900148": {
+  "id": 900148,
+  "name": "六级精炼石",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 3200,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 20,
+  "menuName": "装备材料道具/强化道具类",
+  "desc": "六级精炼石\n类型：材料\n默认合成：2个合成1个七级精炼石\n合成等级：1",
+  "detail": true
+ },
+ "732681": {
+  "id": 732681,
+  "name": "剑归",
+  "shop_type": 0,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 22800,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 3,
+  "menuName": "道具装备/装备",
+  "desc": "类型：装备\n部位：背饰\n需要等级：1\n门派：不限门派\n力道：35\n身法：35\n最大外功攻击力：46\n最小外功攻击力：31\n外功命中等级：20\n外功暴击等级：12",
+  "detail": true
+ },
+ "733067": {
+  "id": 733067,
+  "name": "普通玄霜葫芦",
+  "shop_type": 0,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 28800,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 3,
+  "menuName": "道具装备/装备",
+  "desc": "类型：装备\n部位：腰饰1\n需要等级：1\n门派：不限门派\n力道：28\n身法：28\n最大外功攻击力：37\n最小外功攻击力：25\n外功命中等级：16\n外功暴击等级：10",
+  "detail": true
+ },
+ "900114": {
+  "id": 900114,
+  "name": "一级鸣钰铁",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 300,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 7,
+  "menuName": "道具装备/打造材料",
+  "desc": "一级鸣钰铁\n类型：材料",
+  "detail": true
+ },
+ "900125": {
+  "id": 900125,
+  "name": "二级鸣钰铁",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 500,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 7,
+  "menuName": "道具装备/打造材料",
+  "desc": "二级鸣钰铁\n类型：材料",
+  "detail": true
+ },
+ "900126": {
+  "id": 900126,
+  "name": "三级鸣钰铁",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 700,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 7,
+  "menuName": "道具装备/打造材料",
+  "desc": "三级鸣钰铁\n类型：材料",
+  "detail": true
+ },
+ "900127": {
+  "id": 900127,
+  "name": "四级鸣钰铁",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 900,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 7,
+  "menuName": "道具装备/打造材料",
+  "desc": "四级鸣钰铁\n类型：材料",
+  "detail": true
+ },
+ "900128": {
+  "id": 900128,
+  "name": "五级鸣钰铁",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 1100,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 7,
+  "menuName": "道具装备/打造材料",
+  "desc": "五级鸣钰铁\n类型：材料",
+  "detail": true
+ },
+ "900115": {
+  "id": 900115,
+  "name": "一级夜罗锦",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 300,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 7,
+  "menuName": "道具装备/打造材料",
+  "desc": "一级夜罗锦\n类型：材料",
+  "detail": true
+ },
+ "900141": {
+  "id": 900141,
+  "name": "二级夜罗锦",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 500,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 7,
+  "menuName": "道具装备/打造材料",
+  "desc": "二级夜罗锦\n类型：材料",
+  "detail": true
+ },
+ "900142": {
+  "id": 900142,
+  "name": "三级夜罗锦",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 700,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 7,
+  "menuName": "道具装备/打造材料",
+  "desc": "三级夜罗锦\n类型：材料",
+  "detail": true
+ },
+ "900143": {
+  "id": 900143,
+  "name": "四级夜罗锦",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 900,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 7,
+  "menuName": "道具装备/打造材料",
+  "desc": "四级夜罗锦\n类型：材料",
+  "detail": true
+ },
+ "900804": {
+  "id": 900804,
+  "name": "五级夜罗锦",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 1100,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 7,
+  "menuName": "道具装备/打造材料",
+  "desc": "五级夜罗锦\n类型：材料",
+  "detail": true
+ },
+ "900151": {
+  "id": 900151,
+  "name": "一级紫烟丝",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 300,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 7,
+  "menuName": "道具装备/打造材料",
+  "desc": "一级紫烟丝\n类型：材料",
+  "detail": true
+ },
+ "900152": {
+  "id": 900152,
+  "name": "二级紫烟丝",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 500,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 7,
+  "menuName": "道具装备/打造材料",
+  "desc": "二级紫烟丝\n类型：材料",
+  "detail": true
+ },
+ "900153": {
+  "id": 900153,
+  "name": "三级紫烟丝",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 700,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 7,
+  "menuName": "道具装备/打造材料",
+  "desc": "三级紫烟丝\n类型：材料",
+  "detail": true
+ },
+ "900154": {
+  "id": 900154,
+  "name": "四级紫烟丝",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 900,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 7,
+  "menuName": "道具装备/打造材料",
+  "desc": "四级紫烟丝\n类型：材料",
+  "detail": true
+ },
+ "900803": {
+  "id": 900803,
+  "name": "五级紫烟丝",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 1100,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 7,
+  "menuName": "道具装备/打造材料",
+  "desc": "五级紫烟丝\n类型：材料",
+  "detail": true
+ },
+ "900155": {
+  "id": 900155,
+  "name": "一级洞玉瞳",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 300,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 7,
+  "menuName": "道具装备/打造材料",
+  "desc": "一级洞玉瞳\n类型：材料",
+  "detail": true
+ },
+ "900156": {
+  "id": 900156,
+  "name": "二级洞玉瞳",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 500,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 7,
+  "menuName": "道具装备/打造材料",
+  "desc": "二级洞玉瞳\n类型：材料",
+  "detail": true
+ },
+ "900157": {
+  "id": 900157,
+  "name": "三级洞玉瞳",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 700,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 7,
+  "menuName": "道具装备/打造材料",
+  "desc": "三级洞玉瞳\n类型：材料",
+  "detail": true
+ },
+ "900158": {
+  "id": 900158,
+  "name": "四级洞玉瞳",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 900,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 7,
+  "menuName": "道具装备/打造材料",
+  "desc": "四级洞玉瞳\n类型：材料",
+  "detail": true
+ },
+ "900805": {
+  "id": 900805,
+  "name": "五级洞玉瞳",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 2,
+    "sellMoney": 1100,
+    "discName": "元宝",
+    "discIcon": 0,
+    "myMoney": 1250
+   }
+  ],
+  "menuId": 7,
+  "menuName": "道具装备/打造材料",
+  "desc": "五级洞玉瞳\n类型：材料",
+  "detail": true
+ },
+ "900730": {
+  "id": 900730,
+  "name": "宠物：血气",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 1,
+    "sellMoney": 200,
+    "discName": "礼金",
+    "discIcon": 0,
+    "myMoney": 0
+   }
+  ],
+  "menuId": 2,
+  "menuName": "礼金商店",
+  "desc": "绑定驯兽术书籍。使用后消耗一本，解锁《宠物：血气》。在驯兽术中研习，每日免费3次，每级增加宠物气血上限100点，满级增加1000点。",
+  "detail": true
+ },
+ "900149": {
+  "id": 900149,
+  "name": "七级精炼石",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 1,
+    "sellMoney": 6400,
+    "discName": "礼金",
+    "discIcon": 0,
+    "myMoney": 0
+   }
+  ],
+  "menuId": 2,
+  "menuName": "礼金商店",
+  "desc": "七级精炼石\n类型：材料\n默认合成：2个合成1个八级精炼石\n合成等级：1",
+  "detail": true
+ },
+ "900150": {
+  "id": 900150,
+  "name": "八级精炼石",
+  "shop_type": 2,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 1,
+    "sellMoney": 12800,
+    "discName": "礼金",
+    "discIcon": 0,
+    "myMoney": 0
+   }
+  ],
+  "menuId": 2,
+  "menuName": "礼金商店",
+  "desc": "八级精炼石\n类型：材料",
+  "detail": true
+ },
+ "1500003177": {
+  "id": 1500003177,
+  "name": "积分坐骑·炽焰麒麟",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 5,
+    "sellMoney": 58,
+    "discName": "本期积分",
+    "discIcon": 6009,
+    "myMoney": 0
+   }
+  ],
+  "menuId": 26,
+  "menuName": "积分商店",
+  "desc": "移速增加35%",
+  "detail": true
+ },
+ "1500003178": {
+  "id": 1500003178,
+  "name": "光明圣蝶（绑定）",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 5,
+    "sellMoney": 138,
+    "discName": "本期积分",
+    "discIcon": 6009,
+    "myMoney": 0
+   }
+  ],
+  "menuId": 26,
+  "menuName": "积分商店",
+  "desc": "移速增加42%",
+  "detail": true
+ },
+ "1500003179": {
+  "id": 1500003179,
+  "name": "上古凤凰（绑定）",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 5,
+    "sellMoney": 138,
+    "discName": "本期积分",
+    "discIcon": 6009,
+    "myMoney": 0
+   }
+  ],
+  "menuId": 26,
+  "menuName": "积分商店",
+  "desc": "移速增加42%",
+  "detail": true
+ },
+ "1500003180": {
+  "id": 1500003180,
+  "name": "福运吉象（绑定）",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 5,
+    "sellMoney": 28,
+    "discName": "本期积分",
+    "discIcon": 6009,
+    "myMoney": 0
+   }
+  ],
+  "menuId": 26,
+  "menuName": "积分商店",
+  "desc": "移速增加21%",
+  "detail": true
+ },
+ "1500003181": {
+  "id": 1500003181,
+  "name": "赤瞳烈焰狮宠物蛋（绑定）",
+  "shop_type": 4,
+  "limitLevel": 30,
+  "prices": [
+   {
+    "moneyType": 5,
+    "sellMoney": 58,
+    "discName": "本期积分",
+    "discIcon": 6009,
+    "myMoney": 0
+   }
+  ],
+  "menuId": 26,
+  "menuName": "积分商店",
+  "desc": "使用58积分兑换赤瞳烈焰狮宠物蛋1件，获得时绑定。角色达到30级可在珍宝包孵化为逆天宠物，悟性5，成长率4.40。 当前余额0积分。",
+  "detail": true
+ },
+ "1500003182": {
+  "id": 1500003182,
+  "name": "碧海青龙宠物蛋（绑定）",
+  "shop_type": 4,
+  "limitLevel": 30,
+  "prices": [
+   {
+    "moneyType": 5,
+    "sellMoney": 18,
+    "discName": "本期积分",
+    "discIcon": 6009,
+    "myMoney": 0
+   }
+  ],
+  "menuId": 26,
+  "menuName": "积分商店",
+  "desc": "使用18积分兑换碧海青龙宠物蛋1件，获得时绑定。角色达到30级可在珍宝包孵化为逆天宠物，悟性5，成长率4.40。 当前余额0积分。",
+  "detail": true
+ },
+ "1500003183": {
+  "id": 1500003183,
+  "name": "玄霜冰凝貂宠物蛋（绑定）",
+  "shop_type": 4,
+  "limitLevel": 30,
+  "prices": [
+   {
+    "moneyType": 5,
+    "sellMoney": 58,
+    "discName": "本期积分",
+    "discIcon": 6009,
+    "myMoney": 0
+   }
+  ],
+  "menuId": 26,
+  "menuName": "积分商店",
+  "desc": "使用58积分兑换玄霜冰凝貂宠物蛋1件，获得时绑定。角色达到30级可在珍宝包孵化为逆天宠物，悟性5，成长率4.40。 当前余额0积分。",
+  "detail": true
+ },
+ "1500003184": {
+  "id": 1500003184,
+  "name": "刑天之翼（绑定）",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 5,
+    "sellMoney": 100,
+    "discName": "本期积分",
+    "discIcon": 6009,
+    "myMoney": 0
+   }
+  ],
+  "menuId": 26,
+  "menuName": "积分商店",
+  "desc": "使用100积分兑换刑天之翼1件，获得时绑定。放入装备背包，穿戴后移动速度＋3%，拥有4个铸魂槽。 当前余额0积分。",
+  "detail": true
+ },
+ "1500003185": {
+  "id": 1500003185,
+  "name": "紫月之翼（绑定）",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 5,
+    "sellMoney": 100,
+    "discName": "本期积分",
+    "discIcon": 6009,
+    "myMoney": 0
+   }
+  ],
+  "menuId": 26,
+  "menuName": "积分商店",
+  "desc": "使用100积分兑换紫月之翼1件，获得时绑定。放入装备背包，穿戴后移动速度＋3%，拥有4个铸魂槽。 当前余额0积分。",
+  "detail": true
+ },
+ "1500003186": {
+  "id": 1500003186,
+  "name": "钢铁之翼时装（绑定）",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 5,
+    "sellMoney": 58,
+    "discName": "本期积分",
+    "discIcon": 6009,
+    "myMoney": 0
+   }
+  ],
+  "menuId": 26,
+  "menuName": "积分商店",
+  "desc": "使用58积分兑换钢铁之翼时装1件，按角色性别发放，获得时绑定，永久有效。穿戴期间角色打怪经验增加25%，打怪金币增加15%，普通怪物掉宝率提高10%，卸下后失效。 当前余额0积分。",
+  "detail": true
+ },
+ "1500003187": {
+  "id": 1500003187,
+  "name": "玄霜葫芦（绑定）",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 5,
+    "sellMoney": 38,
+    "discName": "本期积分",
+    "discIcon": 6009,
+    "myMoney": 0
+   }
+  ],
+  "menuId": 26,
+  "menuName": "积分商店",
+  "desc": "使用38积分兑换玄霜葫芦1件，获得时绑定。放入装备背包，可穿戴于腰间，拥有4个铸魂槽，允许一组同种魂石各占一槽。 当前余额0积分。",
+  "detail": true
+ },
+ "1500003188": {
+  "id": 1500003188,
+  "name": "监兵白虎宠物蛋（绑定）",
+  "shop_type": 4,
+  "limitLevel": 1,
+  "prices": [
+   {
+    "moneyType": 5,
+    "sellMoney": 18,
+    "discName": "本期积分",
+    "discIcon": 6009,
+    "myMoney": 0
+   }
+  ],
+  "menuId": 26,
+  "menuName": "积分商店",
+  "desc": "消耗18本期积分，可兑换绑定监兵白虎宠物蛋。",
+  "detail": true
+ }
+}

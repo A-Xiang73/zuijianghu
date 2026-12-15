@@ -1,0 +1,32 @@
+﻿{
+  "bind": "0.0.0.0",
+  "auth_port": 29001,
+  "game_port": 29002,
+  "game_host": "127.0.0.1:29002",
+  "db": "data/zjh.db",
+  "scn_dir": "../work/res/resources/data/scn",
+  "scene_names": {
+    "1001": "新手村",
+    "1002": "鹤渡镇",
+    "1003": "五毒山",
+    "1004": "襄阳城"
+  },
+  "default_user": "demo",
+  "default_password": "demo123",
+  "scenes_json": "config/scenes.json",
+  "server_name": "本地一区·醉江湖",
+  "asset_strict": true,
+  "heartbeat_seconds": 12,
+  "monster_ai": true,
+  "scene_extras": true,
+  "backup_dir": "data/backup",
+  "backup_keep": 20,
+  "gm": {
+    "enabled": true,
+    "bind": "127.0.0.1",
+    "port": 29080,
+    "username": "admin",
+    "password": "change_me_zjh_gm",
+    "token_ttl_seconds": 43200
+  }
+}
