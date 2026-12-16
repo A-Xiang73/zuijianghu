@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 3ba5fdd39e80426e11b7c0acac045bb7
+TrueTypeFontImporter:
+  externalObjects: {}
+  serializedVersion: 4
+  fontSize: 32
+  includeFontData: 1
+  characterSpacing: 0
+  characterPadding: 1
+  fontNames:
+  - JianghuUI
+  fontRenderingMode: 0
+  characterSet: 1
+  userData:
+  assetBundleName:
+  assetBundleVariant:

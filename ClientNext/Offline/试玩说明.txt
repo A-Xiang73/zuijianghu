@@ -1,0 +1,10 @@
+﻿醉江湖 · 碧桃山 0.1
+
+请先解压。使用新版 Chrome 或 Edge 打开 Bitao.html，需支持 WebGL 2 与 WebAssembly。
+若浏览器限制本地 HTML，可在此目录运行 python -m http.server 8000 --bind 127.0.0.1
+浏览器访问 http://127.0.0.1:8000/Bitao.html 即可。
+
+点左上任务条，接取并交付。按 3 施展玄冰诀，再点「前往山口」。
+点头像查看按键说明，点小地图找 NPC，支持方向盘和 WASD。关闭页面后清空进度。
+
+单文件内含 .NET WebAssembly 运行时和字体，许可见同目录。图像与人物为重制样稿。

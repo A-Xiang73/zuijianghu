@@ -1,0 +1,7 @@
+{
+    "name": "Jianghu.Core",
+    "rootNamespace": "Jianghu",
+    "references": [],
+    "autoReferenced": true,
+    "noEngineReferences": true
+}

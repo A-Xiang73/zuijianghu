@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!129 &1
+PlayerSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 27
+  productGUID: 8e54ae59c72e4f01a120d55a56fed062
+  companyName: Jianghu
+  productName: Bitao Trial
+  defaultScreenOrientation: 3
+  defaultScreenWidth: 1280
+  defaultScreenHeight: 720
+  runInBackground: 0
+  bundleVersion: 0.1.0
+  applicationIdentifier:
+    Android: com.jianghu.bitao.trial
+    Standalone: com.jianghu.bitao.trial
+  AndroidBundleVersionCode: 1
+  AndroidMinSdkVersion: 26
+  AndroidTargetSdkVersion: 0
+  AndroidTargetArchitectures: 2
+  scriptingBackend:
+    Android: 1
+  m_ActiveColorSpace: 0
+  activeInputHandler: 0

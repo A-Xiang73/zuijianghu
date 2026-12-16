@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.png binary
+*.otf binary
+*.docx binary
+*.pdf binary
+*.webp binary
+*.csv text eol=crlf
+Offline/Bitao.html binary

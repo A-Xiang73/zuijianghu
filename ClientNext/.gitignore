@@ -1,0 +1,15 @@
+Unity/[Ll]ibrary/
+Unity/[Tt]emp/
+Unity/[Ll]ogs/
+Unity/[Oo]bj/
+Unity/UserSettings/
+Unity/Build/
+Unity/*.csproj
+Unity/*.sln
+*.user
+bin/
+obj/
+Build/
+.vs/
+.idea/
+__pycache__/
