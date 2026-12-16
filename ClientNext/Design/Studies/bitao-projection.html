@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>醉江湖 · 碧桃山投影与路线研究</title>
+<style>
+:root{--background:#fff;--foreground:#13303a;--muted:#edf3f5;--viz-series-1:#08715d;--viz-series-2:#dd9526;--viz-series-3:#b44546}
+body{margin:20px auto;max-width:1040px;padding:0 14px;background:var(--background);color:var(--foreground);font:15px/1.55 system-ui,sans-serif}
+body>header{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:15px;flex-wrap:wrap}
+body>header b{font-size:18px}
+body>header a{color:var(--viz-series-1)}
+.viz-controls,.viz-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.viz-carousel{display:grid;gap:14px}
+.btn{padding:7px 12px;border:1px solid #bed3d6;color:var(--foreground);background:#fff;border-radius:6px;font:inherit;cursor:pointer}
+.btn[aria-pressed=true]{background:#0c5158;color:white}
+.form-range,input[type=range]{width:100%;accent-color:#10635a}
+.text-small{font-size:14px}.text-muted{color:#49646a}.sr-only{display:none}
+</style></head><body>
+<header><b>碧桃山投影与路线研究 · 设计稿</b><a href="../../Offline/Bitao.html">进入 0.2 试玩</a></header>
+<div id="bitao-map-7095177" lang="zh-CN">
+  <style>
+    #bitao-map-7095177 {
+      --land: color-mix(in srgb, var(--viz-series-1) 23%, var(--background));
+      --edge: color-mix(in srgb, var(--viz-series-2) 56%, var(--background));
+      --route: color-mix(in srgb, var(--viz-series-1) 76%, var(--foreground));
+      --wall: color-mix(in srgb, var(--foreground) 6%, var(--background));
+      --door: color-mix(in srgb, var(--viz-series-3) 82%, var(--foreground));
+      display: grid; gap: 12px; min-width: 0;
+    }
+    #bitao-map-7095177 .b-map {width: 100%; display: block; border-radius: 10px; background: var(--wall)}
+    #bitao-map-7095177 .b-key {display:inline-flex; align-items:center; gap:5px; white-space:nowrap}
+    #bitao-map-7095177 .b-swatch {width:12px; height:12px; border-radius:2px}
+    #bitao-map-7095177 .b-path {width:19px; border-top:2px dashed var(--route)}
+    #bitao-map-7095177 .b-head {display:flex; align-items:baseline; flex-wrap:wrap; gap: 4px 12px; padding-inline-end:76px}
+  </style>
+  <div class="b-head">
+    <h3>碧桃山 · 1001</h3>
+    <span class="text-small text-muted">45 × 42 格</span>
+  </div>
+  <div class="viz-controls">
+    <div class="viz-row" role="group" aria-label="投影对比">
+      <button class="btn" type="button" aria-pressed="false">原图比例</button>
+      <button class="btn" type="button" aria-pressed="true">45° 斜俯视</button>
+    </div>
+    <span class="b-status text-small tabular-nums" aria-live="polite"></span>
+  </div>
+  <svg class="b-map" role="img" aria-label="碧桃山寻路图，从左上方的出生点经过碧桃，沿山路向右，再往左下折返，最后抵达右下方通往鹤渡镇的传送门。六名 NPC 均按服务端位置标记。"></svg>
+  <div class="viz-row text-small">
+    <span class="b-key"><span class="b-swatch" style="background:var(--land)"></span>整格可走</span>
+    <span class="b-key"><span class="b-swatch" style="background:var(--edge)"></span>客户端局部可走</span>
+    <span class="b-key"><span class="b-swatch" style="background:var(--wall)"></span>阻挡</span>
+    <span class="b-key"><span class="b-path"></span>服务端寻路示例</span>
+  </div>
+</div>
+<script>
+(() => {
+  const root = document.getElementById('bitao-map-7095177');
+  const data = {"grid":["ddddddddddddddddddddddddddddddddddddddddddddd","ddddddddddddddddddddddddddddddddddddddddddddd","ddddddddddddddddddddddddddddddddddddddddddddd","ddddddddddddddddddddddddddddddddddddddddddddd","ddddddddddddddddddddddddddddddddddddddddddddd","ddd798ddddddddddddddddddddddddddddddddddddddd","ddd0008ddd71002d712ddddddddddd78ddddddddddddd","ddd60000000000000002129998d7100002998dddddddd","dddd600000000000000000000000000000000dddddddd","ddddd000000000000000000000000000000002ddddddd","ddd71000000000000000000000000000000000ddddddd","d1000000000000000000000000000000000005ddddddd","d000000000000000000000000000000000000dddddddd","d400000000000000000035dddddddddd600002ddddddd","dddd640000000035ddddddddddddddddd600002dddddd","ddddddddd6435ddddddddddddddddddddd60000dddddd","ddddddddddddddddddddddddddddddddddd4000dddddd","dddddddddddddddddddddddddddddddddddd000dddddd","dddddddddddddddddddddddddddd12ddddd70008ddddd","dddddddddddddddddddddddd79910029991000008dddd","ddddddddddddd7100000029100000000000000000028d","dddddddd712910000000000000003b40000000000000d","dddddd7100000000000000000000ddd4000000000000d","ddddd70000000000000000000000dddd640000000000d","ddddd00000000000000000000000dddddd6000000003d","ddddd00000000000000000000035ddddddd64000035dd","dddd1000000000000000000035ddddddddddddddddddd","dddd0000035ddddd64000035ddddddddddddddddddddd","dddd00000dddddddddddddddddddddddddddddddddddd","dd7100000dddddddddddddddddddddddddddddddddddd","d10000000dddddddddddddddddddddddddddddddddddd","d000000002dddddddddddd710000002dddddddddddddd","d0000000008ddd710000000000000002ddddddddddddd","d00000000000000000000000000000002dddddddddddd","d0000000000000000000000000000000028dddddddddd","d0000000000000000000356400000000000210000002d","d6400000000000000000dddd64035d64000000000000d","ddd64000000000000003dddddddddddd600000000000d","ddddd640000000003bbdddddddddddddd60000000000d","dddddddddddddddddddddddddddddddddd6b40000000d","ddddddddddddddddddddddddddddddddddddd4000000d","ddddddddddddddddddddddddddddddddddddddddddddd"],"npc":[[130,530,"世隐师兄"],[582,382,"冰师妹"],[655,154,"宓师姐"],[60,680,"泉乐师兄"],[589,628,"申婆婆"],[290,170,"碧桃"]],"mon":[[636,173],[477,201],[410,170],[377,211],[524,176],[330,150],[357,213],[457,192],[331,270],[538,245],[290,226],[358,218],[739,437],[698,242],[763,308],[670,410],[855,485],[669,452],[819,408],[777,508],[728,381],[728,274],[670,270],[152,471],[250,530],[210,450],[589,658],[210,290],[252,533],[322,665],[224,458],[200,460],[229,712],[127,724],[171,646],[580,631],[390,730],[74,643],[450,690],[330,650],[528,729],[170,630],[301,735],[391,685],[445,690],[504,673],[124,587],[194,764]],"path":[[121,163],[290,170],[670,250],[730,330],[710,410],[290,430],[170,550],[170,650],[230,670],[790,730],[830,770],[820,760]],"portal":[[40,36],[41,36],[39,37],[40,37],[41,37],[42,37],[39,38],[40,38],[41,38],[42,38],[40,39],[41,39]],"masks":[[1023,1022,1020,1016,1008,992,960,896,768,256,0,0,0,0,0,0,0,0,0,0],[1023,511,255,127,63,31,15,7,3,1,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,1,3,7,15,31,63,127,255,511,1023],[0,0,0,0,0,0,0,0,0,0,256,768,896,960,992,1008,1016,1020,1022,1023],[1,3,7,15,31,63,127,255,511,1023,1023,1023,1023,1023,1023,1023,1023,1023,1023,1023],[256,768,896,960,992,1008,1016,1020,1022,1023,1023,1023,1023,4095,1023,1023,4095,1023,1023,1023],[1023,1023,1023,1023,1023,1023,1023,1023,1023,1023,1023,1022,1020,1016,1008,992,960,896,768,256],[1023,1023,1023,1023,1023,1023,1023,1023,1023,1023,1023,511,255,127,63,31,15,7,3,1],[1023,1023,1023,1023,1023,1023,1023,1023,1023,1023,0,0,0,0,0,0,0,0,0,0],[31,31,31,31,31,31,31,31,31,31,31,31,31,31,31,31,31,31,31,31],[0,0,0,0,0,0,0,0,0,0,1023,1023,1023,1023,1023,1023,1023,1023,1023,1023],[992,992,992,992,992,992,992,992,992,992,992,992,992,992,992,992,992,992,992,992]],"mapName":"碧桃山"};
+  const svg = root.querySelector('svg');
+  const buttons = Array.from(root.querySelectorAll('button'));
+  const status = root.querySelector('.b-status');
+  let angled = true;
+  const rect = (x,y,w,h) => 'M'+x+' '+y+'h'+w+'v'+h+'h-'+w+'Z';
+  let plain = '', edges = '', tiles = '';
+  data.grid.forEach((row,j) => {
+    Array.from(row).forEach((letter,i) => {
+      const c = parseInt(letter,16);
+      if (c === 0) plain += rect(20*i,20*j,20,20);
+      else if (c < 13) {
+        data.masks[c-1].forEach((bits,y) => {
+          let start = -1;
+          for (let k = 0; k <= 10; k++) {
+            if (k < 10 && (bits & (512 >> k)) === 0) {
+              if (start < 0) start = k;
+            } else if (start >= 0) {
+              edges += rect(i*20 + start*2, j*20 + y, 2*(k-start), 1);
+              start = -1;
+            }
+          }
+        });
+      }
+    });
+  });
+  for (let x=20; x<900; x+=20) tiles += 'M'+x+' 0v840';
+  for (let y=20; y<840; y+=20) tiles += 'M0 '+y+'h900';
+  const portal = data.portal.map(([x,y]) => rect(x*20,y*20,20,20)).join('');
+  function node(tag,attrs,parent=svg) {
+    const el = document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for (const [attr,val] of Object.entries(attrs)) el.setAttribute(attr, val);
+    parent.appendChild(el);
+    return el;
+  }
+  let lastWidth = -1;
+  function render() {
+    const w = svg.getBoundingClientRect().width;
+    if (w < 1) return;
+    lastWidth = w;
+    const sx = w/900, sy = sx * (angled ? Math.SQRT1_2 : 1);
+    const h = sy*840, fs = w < 410 ? 11.5 : w < 550 ? 12.5 : 14;
+    const r = w < 410 ? 3.6 : 4.6;
+    svg.setAttribute('height',h);
+    svg.setAttribute('viewBox','0 0 '+ w +' '+ h);
+    svg.replaceChildren();
+    const ground = node('g',{transform:'scale('+sx+' '+sy+')'});
+    node('path',{d:plain,fill:'var(--land)'},ground);
+    node('path',{d:edges,fill:'var(--edge)'},ground);
+    node('path',{d:portal,fill:'var(--door)',opacity:0.45},ground);
+    node('path',{d:tiles,fill:'none',stroke:'var(--foreground)','stroke-width':0.6,'vector-effect':'non-scaling-stroke',opacity:0.1},ground);
+    const route = data.path.map(([x,y])=>[x*sx,y*sy].join(',')).join(' ');
+    node('polyline',{points:route,fill:'none',stroke:'var(--route)','stroke-width':w<410?2:2.6,'stroke-linecap':'round','stroke-linejoin':'round','stroke-dasharray':'6 5'});
+    function mark(x,y,label,kind) {
+      const cx = sx*x, cy = sy*y;
+      const isNpc = kind === 'npc', exit = kind === 'exit';
+      const fill = isNpc ? 'var(--foreground)' : exit ? 'var(--door)' : 'var(--route)';
+      const radius = isNpc ? r : r*1.45;
+      if (exit) {
+        node('rect',{x:cx-radius,y:cy-radius,width:2*radius,height:2*radius,rx:1.5,transform:'rotate(45 '+cx+' '+cy+')',fill,stroke:'var(--background)','stroke-width':1.5});
+      } else {
+        node('circle',{cx,cy,r:radius,fill,stroke:'var(--background)','stroke-width':1.5});
+      }
+      const lw = label.length*fs+10, lh = fs+6;
+      let mx = Math.max(lw/2+4,Math.min(w-lw/2-4,cx));
+      let my = cy-radius-3-lh/2;
+      if (exit) {
+        mx = Math.min(w-lw/2-3,cx+lw*0.2);
+        my = cy-radius-5-lh/2;
+      }
+      if (label === '泉乐师兄' && w < 450) {
+        mx = cx + radius + 4 + lw/2;
+        my = cy + lh*0.78;
+      }
+      node('rect',{x:mx-lw/2,y:my-lh/2,width:lw,height:lh,rx:4,fill:'var(--background)',opacity:0.94});
+      node('text',{x:mx,y:my+fs*0.34,'text-anchor':'middle',fill:'var(--foreground)','font-size':fs,'font-weight':isNpc?400:500}).textContent=label;
+    }
+    for (const [x,y,name] of data.npc) mark(x,y,name,'npc');
+    mark(...data.path[0],'出生点','birth');
+    mark(820,760,'至鹤渡镇','exit');
+    buttons[0].setAttribute('aria-pressed',String(!angled));
+    buttons[1].setAttribute('aria-pressed',String(angled));
+    status.textContent = angled ? '纵向比例 70.7%' : '纵向比例 100%';
+  }
+  function restore(snapshot) {
+    angled = snapshot?.privateContent?.angled !== false;
+    render();
+  }
+  buttons.forEach((button,index) => button.addEventListener('click',() => {
+    angled = index === 1;
+    render();
+    if (window.openai?.setWidgetState) {
+      window.openai.setWidgetState({modelContent:{scene:1001,projection:angled?'45° 斜俯视':'原图比例'},privateContent:{angled}}).catch(()=>{});
+    }
+  }));
+  window.addEventListener('openai:set_globals',event => {
+    const globals = event.detail?.globals;
+    if (globals && 'widgetState' in globals) restore(globals.widgetState);
+  });
+  restore(window.openai?.widgetState);
+  new ResizeObserver(() => {
+    if (Math.abs(svg.getBoundingClientRect().width - lastWidth) > 0.01) render();
+  }).observe(svg);
+})();
+</script>
+
+</body></html>

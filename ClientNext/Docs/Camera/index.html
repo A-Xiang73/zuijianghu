@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>碧桃山 · 同位置实拍对比</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#1a4246,#071b25 80%);color:#fff5d9;font:15px/1.6 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+main{width:min(96vw,1339px);margin:auto;padding:22px 0 28px}
+header,nav,footer{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+h1{font:600 25px/1.5 "Songti SC","Noto Serif CJK SC",serif;letter-spacing:.09em;color:#ffe3ab;margin:0}
+a{color:#a7eee1;text-decoration:none}
+header a{padding:6px 16px;border-radius:6px;color:#ffeabf;border:1px solid #f4d69d85}
+nav{margin:16px 0 12px}
+.options{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;border-radius:6px;padding:6px 16px;border:1px solid #e8dcad56;color:#f3ecd3;background:#13343b;cursor:pointer}
+button[aria-pressed=true]{background:#f5dca4;color:#112c34;font-weight:600}
+button:hover:not([aria-pressed=true]){background:#28575a}
+figure{margin:0;position:relative;overflow:hidden;isolation:isolate;border-radius:12px;box-shadow:0 0 0 1px #fed58b5e,0 15px 50px #0003;aspect-ratio:1339/754;--split:50%}
+img{position:absolute;inset:0;width:100%;display:block;height:100%;object-fit:cover;pointer-events:none}
+#split{position:absolute;inset:0}
+#old{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#split i{position:absolute;top:0;bottom:0;left:var(--split);width:2px;background:white;box-shadow:0 0 3px #0008}
+#split i:after{content:'↔';position:absolute;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;color:#123b41;background:#ffe6af;border-radius:50%;width:42px;height:42px;font:26px sans-serif;box-shadow:0 1px 12px #0006}
+input{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize;touch-action:none}
+#split b{position:absolute;top:15%;right:calc(100% - var(--split) + 12px);white-space:nowrap;background:#07232bea;border:1px solid #e7ce9677;color:#ffedc1;padding:3px 12px;border-radius:6px;font-weight:500;pointer-events:none}
+#split b + b{right:auto;left:calc(var(--split) + 12px)}
+#metric{color:#ffdda2;font-variant-numeric:tabular-nums}
+footer{color:#b9d5d0;margin-top:13px;font-size:14px}
+@media(max-width:760px){h1{font-size:19px}nav{margin-top:12px;gap:8px}button{padding:6px 9px;font-size:13px}main{padding-top:12px}#metric,footer,#split b{font-size:12px}#split b{padding:2px 6px}#split i:after{width:27px;height:27px;font-size:19px}header a{padding:4px 8px;font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>碧桃山 · 石阶视野对比</h1><a href="../../Offline/Bitao.html">进入试玩 ↗</a></header>
+<nav><div class="options" role="group" aria-label="对比模式">
+<button data-mode="previous">旧版</button>
+<button data-mode="near">新版近景</button>
+<button data-mode="standard" aria-pressed="true">标准</button>
+<button data-mode="far">远景</button>
+<button data-mode="split">清晰度对比</button>
+</div><span id="metric" aria-live="polite"></span></nav>
+<figure>
+<img id="world" src="standard.png" alt="同一位置的游戏实拍">
+<div id="split" hidden><img id="old" src="previous.png" alt="旧版"><i></i><b>旧版</b><b>新版</b><input aria-label="拖动分界线比较清晰度" type="range" min="0" max="100" value="50"></div>
+</figure>
+<footer><span id="caption"></span><a id="full" href="standard.png" target="_blank" rel="noopener">查看原尺寸截图 ↗</a></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s),controls=[...document.querySelectorAll('button')];
+const info={
+previous:['489 × 275 世界单位','旧版固定镜头。留意石阶边缘与瀑布两侧的岩石。'],
+near:['489 × 275 世界单位','近景保留原来的取景范围。切到「清晰度对比」可直接查看边缘差异。'],
+standard:['640 × 360 世界单位 · 面积增加约 72%','新版默认视距。左边能看到瀑布，右边能看到木桥。'],
+far:['762 × 429 世界单位 · 面积约为旧版的 2.43 倍','适合探索和寻路。人物按比例缩小，操作区大小保持不变。'],
+split:['同位置 · 同倍率','左右拖动分界线，比较两版近景的草地、花丛和石阶。']};
+function select(mode){
+ controls.forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.mode===mode)));
+ $('#split').hidden=mode!=='split';
+ const file=(mode==='split'?'near':mode)+'.png';
+ $('#world').src=file;$('#full').href=file;
+ $('#metric').textContent=info[mode][0];$('#caption').textContent=info[mode][1];
+}
+controls.forEach(el=>el.onclick=()=>select(el.dataset.mode));
+$('input').oninput=e=>$('figure').style.setProperty('--split',e.target.value+'%');
+select('standard');
+</script>
+</body>
+</html>

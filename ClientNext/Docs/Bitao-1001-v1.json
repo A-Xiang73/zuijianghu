@@ -1,0 +1,797 @@
+{
+  "version": "1.0",
+  "revision": "709517740373dbd4d4b7494f2ad4106bb0ea1a77",
+  "purpose": "醉江湖碧桃山美术与联调参考。scene 与 menus 来自指定提交。hud 是新版样稿的布局，不能覆盖原客户端配置。",
+  "scene": {
+    "id": 1001,
+    "art_name": "碧桃山",
+    "config_name": "试炼野外",
+    "scn_sha256": "3db9455391ffdbf7bf8d72965d04c7390f2b4144801044dde7ab01dc0cd9cadb",
+    "grid_wh": [
+      45,
+      42
+    ],
+    "cell_size": 20,
+    "world_wh": [
+      900,
+      840
+    ],
+    "coordinates": "左上为原点，向右与向下为正。世界坐标与 UI 画布分别换算。",
+    "spawn_xy": [
+      121,
+      163
+    ],
+    "npcs": [
+      {
+        "name": "世隐师兄",
+        "object_id": 1007,
+        "scene_sprite_id": 910010,
+        "config_xy": [
+          88,
+          539
+        ],
+        "resolved_xy": [
+          130,
+          530
+        ],
+        "image_ids": [
+          4048
+        ]
+      },
+      {
+        "name": "冰师妹",
+        "object_id": 1007,
+        "scene_sprite_id": 910011,
+        "config_xy": [
+          582,
+          382
+        ],
+        "resolved_xy": [
+          582,
+          382
+        ],
+        "image_ids": [
+          4018
+        ]
+      },
+      {
+        "name": "宓师姐",
+        "object_id": 1007,
+        "scene_sprite_id": 910012,
+        "config_xy": [
+          655,
+          154
+        ],
+        "resolved_xy": [
+          655,
+          154
+        ],
+        "image_ids": [
+          4017
+        ]
+      },
+      {
+        "name": "泉乐师兄",
+        "object_id": 1007,
+        "scene_sprite_id": 910013,
+        "config_xy": [
+          60,
+          680
+        ],
+        "resolved_xy": [
+          60,
+          680
+        ],
+        "image_ids": [
+          4050
+        ]
+      },
+      {
+        "name": "申婆婆",
+        "object_id": 1007,
+        "scene_sprite_id": 910014,
+        "config_xy": [
+          589,
+          628
+        ],
+        "resolved_xy": [
+          589,
+          628
+        ],
+        "image_ids": [
+          4019
+        ]
+      },
+      {
+        "name": "碧桃",
+        "object_id": 1031,
+        "scene_sprite_id": 910015,
+        "config_xy": [
+          283,
+          133
+        ],
+        "resolved_xy": [
+          290,
+          170
+        ],
+        "image_ids": [
+          4072
+        ]
+      }
+    ],
+    "portals": {
+      "0": {
+        "target": 1002,
+        "target_area": 1,
+        "name": "鹤渡镇",
+        "points": [
+          [
+            40,
+            36
+          ],
+          [
+            41,
+            36
+          ],
+          [
+            39,
+            37
+          ],
+          [
+            40,
+            37
+          ],
+          [
+            41,
+            37
+          ],
+          [
+            42,
+            37
+          ],
+          [
+            39,
+            38
+          ],
+          [
+            40,
+            38
+          ],
+          [
+            41,
+            38
+          ],
+          [
+            42,
+            38
+          ],
+          [
+            40,
+            39
+          ],
+          [
+            41,
+            39
+          ]
+        ],
+        "center": [
+          820,
+          760
+        ]
+      }
+    },
+    "portal_units": "points 为格坐标，center 为世界坐标；触发以 points 为准。",
+    "block_code": "按行从上到下。每个十六进制字符代表一格的低四位。0 为服务端 margin=0 的可走格。",
+    "block_rows": [
+      "ddddddddddddddddddddddddddddddddddddddddddddd",
+      "ddddddddddddddddddddddddddddddddddddddddddddd",
+      "ddddddddddddddddddddddddddddddddddddddddddddd",
+      "ddddddddddddddddddddddddddddddddddddddddddddd",
+      "ddddddddddddddddddddddddddddddddddddddddddddd",
+      "ddd798ddddddddddddddddddddddddddddddddddddddd",
+      "ddd0008ddd71002d712ddddddddddd78ddddddddddddd",
+      "ddd60000000000000002129998d7100002998dddddddd",
+      "dddd600000000000000000000000000000000dddddddd",
+      "ddddd000000000000000000000000000000002ddddddd",
+      "ddd71000000000000000000000000000000000ddddddd",
+      "d1000000000000000000000000000000000005ddddddd",
+      "d000000000000000000000000000000000000dddddddd",
+      "d400000000000000000035dddddddddd600002ddddddd",
+      "dddd640000000035ddddddddddddddddd600002dddddd",
+      "ddddddddd6435ddddddddddddddddddddd60000dddddd",
+      "ddddddddddddddddddddddddddddddddddd4000dddddd",
+      "dddddddddddddddddddddddddddddddddddd000dddddd",
+      "dddddddddddddddddddddddddddd12ddddd70008ddddd",
+      "dddddddddddddddddddddddd79910029991000008dddd",
+      "ddddddddddddd7100000029100000000000000000028d",
+      "dddddddd712910000000000000003b40000000000000d",
+      "dddddd7100000000000000000000ddd4000000000000d",
+      "ddddd70000000000000000000000dddd640000000000d",
+      "ddddd00000000000000000000000dddddd6000000003d",
+      "ddddd00000000000000000000035ddddddd64000035dd",
+      "dddd1000000000000000000035ddddddddddddddddddd",
+      "dddd0000035ddddd64000035ddddddddddddddddddddd",
+      "dddd00000dddddddddddddddddddddddddddddddddddd",
+      "dd7100000dddddddddddddddddddddddddddddddddddd",
+      "d10000000dddddddddddddddddddddddddddddddddddd",
+      "d000000002dddddddddddd710000002dddddddddddddd",
+      "d0000000008ddd710000000000000002ddddddddddddd",
+      "d00000000000000000000000000000002dddddddddddd",
+      "d0000000000000000000000000000000028dddddddddd",
+      "d0000000000000000000356400000000000210000002d",
+      "d6400000000000000000dddd64035d64000000000000d",
+      "ddd64000000000000003dddddddddddd600000000000d",
+      "ddddd640000000003bbdddddddddddddd60000000000d",
+      "dddddddddddddddddddddddddddddddddd6b40000000d",
+      "ddddddddddddddddddddddddddddddddddddd4000000d",
+      "ddddddddddddddddddddddddddddddddddddddddddddd"
+    ],
+    "reference_paths": [
+      {
+        "to": "碧桃",
+        "waypoints_world": [
+          [
+            121,
+            163
+          ],
+          [
+            290,
+            170
+          ]
+        ],
+        "validation": "供离线测试。全段经服务端 line_clear 的 step=1 采样，通过格中心外的地方仍须做真机验证。"
+      },
+      {
+        "to": "东南出口前",
+        "waypoints_world": [
+          [
+            121,
+            163
+          ],
+          [
+            670,
+            250
+          ],
+          [
+            730,
+            330
+          ],
+          [
+            730,
+            390
+          ],
+          [
+            710,
+            410
+          ],
+          [
+            290,
+            430
+          ],
+          [
+            170,
+            530
+          ],
+          [
+            170,
+            550
+          ],
+          [
+            170,
+            650
+          ],
+          [
+            230,
+            670
+          ],
+          [
+            790,
+            730
+          ]
+        ],
+        "validation": "供离线测试。全段经服务端 line_clear 的 step=1 采样，通过格中心外的地方仍须做真机验证。"
+      }
+    ],
+    "smoothing_checks": [
+      {
+        "segment": [
+          [
+            730,
+            330
+          ],
+          [
+            710,
+            410
+          ]
+        ],
+        "step10": true,
+        "step1": false,
+        "try_via": [
+          730,
+          390
+        ]
+      },
+      {
+        "segment": [
+          [
+            290,
+            430
+          ],
+          [
+            170,
+            550
+          ]
+        ],
+        "step10": true,
+        "step1": false,
+        "try_via": [
+          170,
+          530
+        ]
+      }
+    ],
+    "smoothing_note": "step10 和 step1 分别为原算法在步长 10 和 1 下的线段检查结果。try_via 是参考路径补点，没有更改原代码。"
+  },
+  "hud": {
+    "canvas_wh": [
+      640,
+      360
+    ],
+    "units": "基准逻辑单位，左上原点。按安全区锚定，禁止把世界坐标写入此表。",
+    "rules": "方向盘为四个扇区的外框。按钮 1 至 8、翻页、确定和目标之间净距至少 6。经验条不响应点击。",
+    "rects": [
+      {
+        "key": "portrait",
+        "name": "少侠，人物属性",
+        "x": 8,
+        "y": 6,
+        "w": 126,
+        "h": 48,
+        "clickable": true
+      },
+      {
+        "key": "chat",
+        "name": "聊天",
+        "x": 380,
+        "y": 4,
+        "w": 57,
+        "h": 38,
+        "clickable": true
+      },
+      {
+        "key": "inter",
+        "name": "交互",
+        "x": 443,
+        "y": 4,
+        "w": 57,
+        "h": 38,
+        "clickable": true
+      },
+      {
+        "key": "menu",
+        "name": "功能",
+        "x": 506,
+        "y": 4,
+        "w": 57,
+        "h": 38,
+        "clickable": true
+      },
+      {
+        "key": "promo",
+        "name": "首充",
+        "x": 443,
+        "y": 43,
+        "w": 57,
+        "h": 31,
+        "clickable": true
+      },
+      {
+        "key": "mini",
+        "name": "碧桃山，当前地图",
+        "x": 569,
+        "y": 6,
+        "w": 65,
+        "h": 80,
+        "clickable": true
+      },
+      {
+        "key": "guide",
+        "name": "初入试炼访碧桃，与碧桃交谈",
+        "x": 8,
+        "y": 58,
+        "w": 117,
+        "h": 35,
+        "clickable": true
+      },
+      {
+        "key": "directions",
+        "name": "方向盘",
+        "x": 7,
+        "y": 222,
+        "w": 121,
+        "h": 121,
+        "clickable": true
+      },
+      {
+        "key": "target",
+        "name": "切换目标",
+        "x": 582,
+        "y": 109,
+        "w": 50,
+        "h": 50,
+        "clickable": true
+      },
+      {
+        "key": "confirm",
+        "name": "确定",
+        "x": 569,
+        "y": 288,
+        "w": 65,
+        "h": 65,
+        "clickable": true
+      },
+      {
+        "key": "s1",
+        "name": "快捷键 1",
+        "x": 173,
+        "y": 300,
+        "w": 44,
+        "h": 44,
+        "clickable": true
+      },
+      {
+        "key": "s2",
+        "name": "快捷键 2",
+        "x": 223,
+        "y": 300,
+        "w": 44,
+        "h": 44,
+        "clickable": true
+      },
+      {
+        "key": "s3",
+        "name": "快捷键 3",
+        "x": 273,
+        "y": 300,
+        "w": 44,
+        "h": 44,
+        "clickable": true
+      },
+      {
+        "key": "s4",
+        "name": "快捷键 4",
+        "x": 323,
+        "y": 300,
+        "w": 44,
+        "h": 44,
+        "clickable": true
+      },
+      {
+        "key": "s5",
+        "name": "快捷键 5",
+        "x": 373,
+        "y": 300,
+        "w": 44,
+        "h": 44,
+        "clickable": true
+      },
+      {
+        "key": "s6",
+        "name": "快捷键 6",
+        "x": 511,
+        "y": 288,
+        "w": 44,
+        "h": 44,
+        "clickable": true
+      },
+      {
+        "key": "s7",
+        "name": "快捷键 7",
+        "x": 533,
+        "y": 238,
+        "w": 44,
+        "h": 44,
+        "clickable": true
+      },
+      {
+        "key": "s8",
+        "name": "快捷键 8",
+        "x": 583,
+        "y": 228,
+        "w": 44,
+        "h": 44,
+        "clickable": true
+      },
+      {
+        "key": "flip",
+        "name": "快捷栏第1页，点击翻页",
+        "x": 423,
+        "y": 300,
+        "w": 44,
+        "h": 44,
+        "clickable": true
+      },
+      {
+        "key": "exp-track",
+        "name": "经验条",
+        "x": 178,
+        "y": 348,
+        "w": 284,
+        "h": 3,
+        "clickable": false
+      }
+    ],
+    "colors_srgb": {
+      "panel": "#092E40",
+      "jade": "#126072",
+      "trim": "#FFDF8D",
+      "text": "#FFF9DC",
+      "hp": "#F6372A",
+      "mp": "#12A9ED",
+      "exp": "#67ED99",
+      "target": "#74FFCF"
+    }
+  },
+  "menus": [
+    {
+      "id": 0,
+      "name": "功能",
+      "items": [
+        {
+          "id": 201,
+          "name": "角色",
+          "items": [
+            {
+              "id": 21,
+              "name": "人物属性"
+            },
+            {
+              "id": 32,
+              "name": "武功技能"
+            },
+            {
+              "id": 22,
+              "name": "江湖称号"
+            },
+            {
+              "id": 120,
+              "name": "江湖成就"
+            }
+          ]
+        },
+        {
+          "id": 202,
+          "name": "包裹",
+          "items": [
+            {
+              "id": 26,
+              "name": "装备"
+            },
+            {
+              "id": 27,
+              "name": "药品"
+            },
+            {
+              "id": 28,
+              "name": "材料"
+            },
+            {
+              "id": 25,
+              "name": "宝物"
+            }
+          ]
+        },
+        {
+          "id": 203,
+          "name": "历练",
+          "items": [
+            {
+              "id": 4,
+              "name": "任务明细"
+            },
+            {
+              "id": 5,
+              "name": "当前地图"
+            },
+            {
+              "id": 6,
+              "name": "世界地图"
+            },
+            {
+              "id": 42,
+              "name": "副本进度"
+            }
+          ]
+        },
+        {
+          "id": 204,
+          "name": "商活",
+          "items": [
+            {
+              "id": 60,
+              "name": "江湖商城",
+              "function_id": 1
+            },
+            {
+              "id": 9,
+              "name": "精彩活动"
+            },
+            {
+              "id": 83,
+              "name": "拍卖购买"
+            },
+            {
+              "id": 84,
+              "name": "拍卖寄售"
+            }
+          ]
+        },
+        {
+          "id": 205,
+          "name": "社交",
+          "items": [
+            {
+              "id": 18,
+              "name": "聊天查看"
+            },
+            {
+              "id": 13,
+              "name": "江湖好友"
+            },
+            {
+              "id": 15,
+              "name": "飞鸽传书"
+            },
+            {
+              "id": 11,
+              "name": "队伍成员"
+            },
+            {
+              "id": 10,
+              "name": "附近大侠"
+            },
+            {
+              "id": 17,
+              "name": "江湖排行"
+            },
+            {
+              "id": 51,
+              "name": "黑名单"
+            },
+            {
+              "id": 86,
+              "name": "仇人录"
+            }
+          ]
+        },
+        {
+          "id": 206,
+          "name": "帮族",
+          "items": [
+            {
+              "id": 49,
+              "name": "江湖家族"
+            },
+            {
+              "id": 50,
+              "name": "江湖帮派"
+            },
+            {
+              "id": 48,
+              "name": "师徒关系"
+            },
+            {
+              "id": 68,
+              "name": "结义婚姻"
+            }
+          ]
+        },
+        {
+          "id": 207,
+          "name": "养成",
+          "items": [
+            {
+              "id": 104,
+              "name": "武功秘笈"
+            },
+            {
+              "id": 117,
+              "name": "真气修炼"
+            },
+            {
+              "id": 77,
+              "name": "装备强化"
+            },
+            {
+              "id": 78,
+              "name": "装备精炼"
+            },
+            {
+              "id": 2,
+              "name": "我的灵宠"
+            },
+            {
+              "id": 101,
+              "name": "江湖战骑"
+            },
+            {
+              "id": 67,
+              "name": "生活打造"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "设置",
+          "items": [
+            {
+              "id": 35,
+              "name": "常规设定"
+            },
+            {
+              "id": 36,
+              "name": "设置按键"
+            },
+            {
+              "id": 40,
+              "name": "重选角色"
+            },
+            {
+              "id": 41,
+              "name": "退出游戏"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "name": "交互",
+      "items": [
+        {
+          "id": 18,
+          "name": "聊天查看"
+        },
+        {
+          "id": 13,
+          "name": "江湖好友"
+        },
+        {
+          "id": 15,
+          "name": "飞鸽传书"
+        },
+        {
+          "id": 17,
+          "name": "江湖排行"
+        },
+        {
+          "id": 11,
+          "name": "队伍成员"
+        },
+        {
+          "id": 10,
+          "name": "附近大侠"
+        }
+      ]
+    }
+  ],
+  "trial": {
+    "quest": {
+      "id": 883000,
+      "name": "初入试炼访碧桃",
+      "npc_name": "碧桃",
+      "condition": "与碧桃交谈",
+      "event": "talk"
+    },
+    "skill_candidate": {
+      "id": 102,
+      "name": "玄冰诀",
+      "icon": 5008,
+      "effects": [
+        "对最多 3 名目标造成 120% 伤害",
+        "消耗内力 14 点，冷却 4 秒"
+      ]
+    },
+    "scope": "玄冰诀仅为视觉验证候选。技能权限、冷却与任务进度取运行数据。"
+  }
+}

@@ -10,11 +10,11 @@ def uri(p,kind):
         data=data.replace(b'new URL("dotnet.native.wasm",import.meta.url).href',b'"dotnet.native.wasm"')
     return 'data:'+kind+';base64,'+base64.b64encode(data).decode()
 html=(base/'index.html').read_text(encoding='utf8').replace('./JianghuUI.otf',uri(base/'JianghuUI.otf','font/otf'))
-loader=(fw/'dotnet.js').read_text()
+loader=(fw/'dotnet.js').read_text(encoding='utf8')
 name=re.search(r'(\w+) as dotnet[,}]',loader).group(1)
 data={f.name:uri(f,{'.js':'text/javascript','.json':'application/json','.wasm':'application/wasm'}[f.suffix]) for f in fw.iterdir() if f.suffix in ('.js','.wasm','.json') and f.name!='dotnet.js'}
-stage=(base/'stage.js').read_text()
-game=(base/'game.js').read_text().split('\n',2)[-1]
+stage=(base/'stage.js').read_text(encoding='utf8')
+game=(base/'game.js').read_text(encoding='utf8').split('\n',2)[-1]
 game=game.replace("dotnet.withConfigSrc(new URL('./_framework/blazor.boot.json',import.meta.url).href)", "dotnet.withConfigSrc('blazor.boot.json').withResourceLoader((t,n)=>t==='dotnetjs'?assets[n]:fetch(assets[n]))")
 for f,m in [('Bitao.txt','text/plain'),('Hud.png','image/png'),('Mountain.png','image/png')]:
     game=game.replace('./'+f,uri(base/f,m))
