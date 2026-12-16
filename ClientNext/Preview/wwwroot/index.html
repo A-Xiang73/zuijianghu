@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:,">
-<title>醉江湖 · 碧桃山</title>
+<title>醉江湖 · 碧桃山 0.2</title>
 <style>
 @font-face{font-family:Jianghu;src:url('./JianghuUI.otf')}
 *{box-sizing:border-box}body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 45% 25%,#204950,#081d27 72%);display:grid;place-items:center;font:15px system-ui,sans-serif;color:#fff5d6}
@@ -12,20 +12,26 @@ main{width:min(100vw,calc((100svh - 112px)*16/9),1440px)}
 header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 3px}
 header{height:60px}strong{font:700 24px serif;color:#ffe5aa;letter-spacing:3px}
 small{letter-spacing:2px;color:#bce1d9}button{background:transparent;color:#f4ddb0;border:1px solid #c8b58399;cursor:pointer;padding:6px 14px;border-radius:6px}
+nav{display:flex;align-items:center;gap:10px}
+.lenses{display:flex;align-items:center;border:1px solid #c8b58380;border-radius:6px;overflow:hidden}
+.lenses button{border:0;border-radius:0;padding:7px 14px;font:14px system-ui,sans-serif}
+.lenses button[aria-pressed=true]{background:#f6d999;color:#153642;font-weight:650}
+button:hover{background:#35565a}
+button:focus-visible{outline:2px solid #ffe4ae;outline-offset:-3px}
 section{position:relative;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px #cfb575,0 12px 56px #04131980}
 canvas{width:100%;aspect-ratio:16/9;display:block;touch-action:none;user-select:none;-webkit-touch-callout:none}
 #loading{position:absolute;inset:0;display:grid;place-items:center;background:#092434e0;font-size:17px;text-align:center;padding:20px}#loading[hidden]{display:none}
 footer{height:52px;color:#c4dad5;font-size:14px}footer em{font-style:normal;color:#fad58f}
 section:fullscreen{border-radius:0;background:#06131c;display:grid;place-items:center}section:fullscreen canvas{width:min(100vw,177.77vh)}
 @media(max-height:550px) and (orientation:landscape){header,footer{display:none}main{width:min(calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right)),177.777svh)}section{border-radius:0}}
-@media(orientation:portrait){main{width:100vw}header,footer{padding:0 10px}small{display:none}footer{font-size:12px;line-height:1.6}footer em{display:none}footer:after{content:'横屏体验更佳';white-space:nowrap}}
+@media(orientation:portrait){main{width:100vw}header,footer{padding:0 10px}small{display:none}strong{font-size:16px;letter-spacing:0}header{gap:3px}nav{gap:4px}.lenses button,#full{font-size:12px;padding:6px 5px}footer{font-size:12px;line-height:1.6}footer em{display:none}footer:after{content:'横屏体验更佳';white-space:nowrap}}
 </style>
 </head>
 <body>
 <main>
-<header><strong>醉江湖 · 碧桃山</strong><small>离线试玩　 /　第一版</small><button id="full">全屏</button></header>
+<header><strong>醉江湖 · 碧桃山</strong><nav><small>视距</small><div class="lenses" role="group" aria-label="镜头视距"><button data-lens="0" aria-pressed="false">近景</button><button data-lens="1" aria-pressed="true">标准</button><button data-lens="2" aria-pressed="false">远景</button></div><button id="full">全屏</button></nav></header>
 <section><canvas width="1280" height="720" aria-label="碧桃山，点击左上角任务引导，或点击碧桃开始"></canvas><div id="loading">正在载入碧桃山…</div></section>
-<footer><span>点左上角任务条自动寻路，点头像查看操作说明。</span><em>WASD 移动　 /　1–8 施法　 /　回车 确定</em></footer>
+<footer><span>点左上任务条寻路，点右上地图切换视距。</span><em>WASD 移动　 /　1–8 施法　 /　回车 确定</em></footer>
 </main>
 <script type="module" src="./game.js"></script>
 </body></html>

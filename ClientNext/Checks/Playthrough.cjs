@@ -19,13 +19,15 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await wait('Meet|None');
  if(mobile){
    await click(601,50);await wait('Meet|Map');await snap('touch-map');
-   await click(443,290);assert.equal((await state())[9],'True');
+   await click(498,291);assert.equal(await p.evaluate(()=>window.trialLens()),2);
+   await click(601,50);await wait('Meet|Map');
+   await click(487,232);assert.equal((await state())[9],'True');
    await click(62,78);await wait('Meet|Talk');await click(321,273);await click(320,272);await wait('Practice|None');
    await click(295,321);await wait('Travel|None');await snap('touch-ice');
  }else{
    await snap('home');await click(536,24);await wait('Meet|Menu');await snap('menu');
    await click(490,62);await click(603,55);await wait('Meet|Map');await snap('map');await click(490,64);
-   await click(408,182);await wait('Meet|Talk');await snap('talk');
+   await click(316,161);await wait('Meet|Talk');await snap('talk');
    await click(320,273);await wait('Accepted|Talk');await click(320,273);await wait('Practice|None');
    assert.deepEqual((await state()).slice(4,7),['100','35','2']);
    await click(295,321);await wait('Travel|None');fs.writeFileSync(out+"/ice.png",Buffer.from(await c.evaluate(el=>el.toDataURL().split(",")[1]),"base64"));

@@ -9,4 +9,8 @@ web=out/'wwwroot'
 shutil.copytree(base/'Preview/wwwroot',web,dirs_exist_ok=True)
 for item in (base/'Unity/Assets/Resources').iterdir():
     if item.suffix in ['.txt','.otf','.png']:shutil.copy2(item,web)
+# Keep the Unity blit and the browser terrain pass on one sampling implementation.
+kernel=(base/'Unity/Assets/Resources/TerrainKernel.cginc').read_text(encoding='utf8')
+stage=web/'stage.js'
+stage.write_text(stage.read_text(encoding='utf8').replace('/* INSERT_TERRAIN_KERNEL */',kernel),encoding='utf8')
 print(web)

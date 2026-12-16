@@ -55,10 +55,36 @@ s.WalkTo(l.Door);s.Tick(.03,0,1);Check(s.Path.Count==0,"manual override");
 for(int n=0;n<200;n++)s.Tick(.033,-1,-1);
 Check(l.Walk(s.Player),"edge");
 view.Tap(534,26);Check(s.Window==Panel.Menu,"menu");view.Tap(168,130);view.Tap(230,116);
-Check(s.Window==Panel.Player,"player");view.Key(0);view.Tap(604,50);view.Tap(443,290);Check(s.Grid,"map");
+Check(s.Window==Panel.Player,"player");view.Key(0);view.Tap(604,50);view.Tap(487,232);Check(s.Grid,"map");
 Check(l.Menus.Take(8).Sum(a=>a.Length-2)==39,"menu count");
 for(int i=0;i<7;i++){
     Figure m=new Figure(i);
     Check(m.Indices.Max()<m.Vertices.Count/Figure.Stride && m.Vertices.All(float.IsFinite),"mesh");
 }
 Console.WriteLine("PASS bounds, manual override, menu 8/39, map toggle, 7 meshes");
+
+Check(view.Lens==1 && view.Zoom==1,"default lens");
+var target=new Pt(470,690);
+foreach(int lens in new[]{2,0,1}){
+    s.Restart();s.Player=new Pt(425,672);view.Render();
+    view.Tap(601,50);view.Tap(391+54*lens,291);
+    Check(view.Lens==lens && s.Window==Panel.None,"map lens");
+    var marker=view.At(target);
+    view.Tap(marker.X,marker.Y);Until(()=>s.Player.Distance(target)<.02);
+    var hud=view.Commands.Single(c=>c.Image==13);
+    Check(hud.W==121 && hud.X==7 && hud.Y==222,"HUD size");
+    for(int i=0;i<l.Width*l.Height;i++){
+        if(!l.Walk(l.Center(i)))continue;
+        s.Player=l.Center(i);view.Render();
+        var terrain=view.Commands[0];
+        Check(terrain.X<=0 && terrain.Y<=0 && terrain.X+terrain.W>=639.999 && terrain.Y+terrain.H>=359.999,"map bounds");
+        var hero=view.At(s.Player);
+        Check(hero.X>=0&&hero.X<=640&&hero.Y>=0&&hero.Y<=360,"viewport");
+    }
+    s.Restart();view.Render();
+    var npc=view.At(l.Residents[l.Host].Pos);
+    view.Tap(npc.X,npc.Y-42*view.ModelScale);Until(()=>s.Window==Panel.Talk);
+    s.Restart();view.Render();
+}
+view.ShiftLens(-10);Check(view.Lens==0,"near limit");view.ShiftLens(10);Check(view.Lens==2,"far limit");
+Console.WriteLine("PASS 3 lenses, map and NPC hit tests, all walkable camera bounds, unchanged pad");

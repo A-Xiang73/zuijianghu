@@ -6,6 +6,24 @@ namespace Jianghu.UnityView {
     // Entry point is the one root component in Assets/Scenes/Bitao.unity.
     public sealed class BitaoClient:MonoBehaviour {
         Texture2D mountain,atlas;
+        RenderTexture terrain;
+        Material reconstruction;
+        // Spend the extra sampling work only on map load, never on the HUD.
+        Texture WorldTexture(){
+            if(reconstruction==null)return mountain;
+            if(terrain!=null && terrain.IsCreated())return terrain;
+            if(terrain==null){
+                terrain=new RenderTexture(mountain.width*2,mountain.height*2,0,RenderTextureFormat.ARGB32);
+                terrain.name="Bitao terrain";
+                terrain.filterMode=FilterMode.Bilinear;
+                terrain.wrapMode=TextureWrapMode.Clamp;
+            }
+            if(!terrain.Create()){Destroy(reconstruction);reconstruction=null;return mountain;}
+            var previous=RenderTexture.active;
+            Graphics.Blit(mountain,terrain,reconstruction);
+            RenderTexture.active=previous;
+            return terrain;
+        }
         Font face;
         ScreenModel ui;
         FigureStage stage;
@@ -24,6 +42,11 @@ namespace Jianghu.UnityView {
             mountain=Resources.Load<Texture2D>("Mountain");atlas=Resources.Load<Texture2D>("Hud");
             face=Resources.Load<Font>("JianghuUI");
             ui=new ScreenModel(new Level(Resources.Load<TextAsset>("Bitao").text));
+            var shader=Resources.Load<Shader>("TerrainDetail");
+            if(shader!=null && shader.isSupported &&
+               SystemInfo.maxTextureSize>=Mathf.Max(mountain.width,mountain.height)*2 &&
+               (SystemInfo.systemMemorySize==0 || SystemInfo.systemMemorySize>=3000))
+                reconstruction=new Material(shader);
             stage=new FigureStage(transform);
             var clear=new GameObject("Screen clear").AddComponent<Camera>();
             clear.transform.SetParent(transform,false);clear.cullingMask=0;
@@ -42,6 +65,7 @@ namespace Jianghu.UnityView {
             Rect r=Screen.safeArea;
             if(r.width<1 || r.height<1)r=new Rect(0,0,Screen.width,Screen.height);
             scale=Mathf.Min(r.width/640,r.height/360);
+            stage.Resize(scale);
             left=r.center.x-320*scale;top=r.center.y+180*scale;
             root.localScale=Vector3.one*(scale*.5f);root.anchoredPosition=new Vector2(left,top);
         }
@@ -69,6 +93,9 @@ namespace Jianghu.UnityView {
                     Pointer(-2,Input.mousePosition,Input.GetMouseButtonDown(0),Input.GetMouseButtonUp(0));
             }
             if(Input.GetKeyDown(KeyCode.Escape))ui.Key(0);
+            float wheel=Input.mouseScrollDelta.y;
+            if(wheel>.01f || Input.GetKeyDown(KeyCode.Equals) || Input.GetKeyDown(KeyCode.KeypadPlus))ui.ShiftLens(-1);
+            if(wheel<-.01f || Input.GetKeyDown(KeyCode.Minus) || Input.GetKeyDown(KeyCode.KeypadMinus))ui.ShiftLens(1);
             if(Input.GetKeyDown(KeyCode.Return))ui.Key(9);
             for(int i=1;i<=8;i++)if(Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha0+i)))ui.Key(i);
             Vector2 v=axis;
@@ -105,7 +132,7 @@ namespace Jianghu.UnityView {
                     var label=Slot(texts,usedTexts++);label.text=c.Text;label.fontSize=c.Size*2;g=label;
                 }else{
                     var img=Slot(images,usedImages++);g=img;
-                    img.texture=c.Image==-4?(Texture)stage.Target:c.Image==-3?mountain:c.Image>=0?atlas:Texture2D.whiteTexture;
+                    img.texture=c.Image==-4?(Texture)stage.Target:c.Image==-3?(c.W>640?WorldTexture():mountain):c.Image>=0?atlas:Texture2D.whiteTexture;
                     img.uvRect=c.Image<0?new Rect(0,0,1,1):new Rect(
                         (c.Image%8*256+8)/2048f,1-(c.Image/8*256+248)/1280f,240/2048f,240/1280f);
                 }
@@ -120,7 +147,12 @@ namespace Jianghu.UnityView {
             for(int i=usedImages;i<images.Count;i++)if(images[i].gameObject.activeSelf)images[i].gameObject.SetActive(false);
             for(int i=usedTexts;i<texts.Count;i++)if(texts[i].gameObject.activeSelf)texts[i].gameObject.SetActive(false);
         }
-        void Update(){Resize();Controls();ui.Render();stage.Sync(ui.Actors);Paint();}
-        void OnDestroy(){stage?.Release();if(canvas!=null)Destroy(canvas.gameObject);}
+        void Update(){Resize();Controls();ui.Render();stage.Sync(ui.Actors,(float)ui.ModelScale);Paint();}
+        void OnDestroy(){
+            stage?.Release();
+            if(canvas!=null)Destroy(canvas.gameObject);
+            if(terrain!=null){terrain.Release();Destroy(terrain);}
+            if(reconstruction!=null)Destroy(reconstruction);
+        }
     }
 }

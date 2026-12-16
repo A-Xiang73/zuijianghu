@@ -18,7 +18,7 @@ namespace Jianghu.EditorTools {
             var level=new Level(Resources.Load<TextAsset>("Bitao").text);
             if(!AssetDatabase.LoadAssetAtPath<SceneAsset>(Scene) ||
                 !Resources.Load<Texture2D>("Hud") || !Resources.Load<Texture2D>("Mountain") ||
-                !Resources.Load<Shader>("PeachToon") || !Resources.Load<Font>("JianghuUI") ||
+                !Resources.Load<Shader>("TerrainDetail") || !Resources.Load<Shader>("PeachToon") || !Resources.Load<Font>("JianghuUI") ||
                 !HasComponent() ||
                 level.Route(level.Spawn,level.Door)==null)
                 throw new InvalidDataException("Check Bitao assets and routing");

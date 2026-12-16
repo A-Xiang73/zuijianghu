@@ -14,6 +14,10 @@ public static partial class Bridge {
         return Array.ConvertAll(fig.Vertices.ToArray(),f=>(double)f);
     }
     [JSExport] public static int[] Indices(int i)=>figures[i].Indices.ToArray();
+    [JSExport] public static int GetLens()=>ui.Lens;
+    [JSExport] public static void SetLens(int value)=>ui.SetLens(value);
+    [JSExport] public static void ShiftLens(int delta)=>ui.ShiftLens(delta);
+    [JSExport] public static double ModelScale()=>ui.ModelScale;
     [JSExport] public static void Tap(double x,double y)=>ui.Tap(x,y);
     [JSExport] public static void Key(int key)=>ui.Key(key);
     [JSExport] public static double[] Frame(double dt,double x,double y){

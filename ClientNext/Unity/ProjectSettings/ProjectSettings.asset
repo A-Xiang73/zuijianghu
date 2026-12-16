@@ -11,11 +11,11 @@ PlayerSettings:
   defaultScreenWidth: 1280
   defaultScreenHeight: 720
   runInBackground: 0
-  bundleVersion: 0.1.0
+  bundleVersion: 0.2.0
   applicationIdentifier:
     Android: com.jianghu.bitao.trial
     Standalone: com.jianghu.bitao.trial
-  AndroidBundleVersionCode: 1
+  AndroidBundleVersionCode: 2
   AndroidMinSdkVersion: 26
   AndroidTargetSdkVersion: 0
   AndroidTargetArchitectures: 2
