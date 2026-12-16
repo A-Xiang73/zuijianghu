@@ -1,5 +1,7 @@
 # 醉江湖 · 碧桃山 0.2
 
+**本地继续开发请先读 [Codex 交接文档](../HANDOFF-CODEX.md)。** [设计资料](Design/README.md) · [0.2 走查截图](Docs/Screens-v0.2/) · [技术架构](Docs/Architecture.md) · [验证记录](Docs/Verification.md)
+
 本目录为独立新客户端，基线是 A-Xiang73/zuijianghu 的 709517740373dbd4d4b7494f2ad4106bb0ea1a77。旧项目目录与数据库没有被修改。
 
 ## 0.2 的视距与清晰度
@@ -16,11 +18,11 @@ Docs/Camera 包含新旧版同位置截图。改造方案与美术规范为原�
 
 ## 从试玩开始
 
-下载包中的 Offline/Bitao.html 已内嵌 C# 编译产物、.NET 浏览器运行时、3D 渲染代码、文字和图片。解压后先用近期桌面 Chrome 或 Edge 打开，需启用 WebAssembly 和 WebGL 2。浏览器限制本地页面时可在 Offline 目录中运行以下命令，然后访问 http://127.0.0.1:8000/Bitao.html 。
+仓库中的 Offline/Bitao.html 已内嵌 C# 编译产物、.NET 浏览器运行时、3D 渲染代码、文字和图片。建议使用近期桌面 Chrome 或 Edge 打开，需启用 WebAssembly 和 WebGL 2。浏览器限制本地页面时可在 Offline 目录中运行以下命令，然后访问 http://127.0.0.1:8000/Bitao.html 。
 
     python -m http.server 8000 --bind 127.0.0.1
 
-这份文件在本地 HTTP 环境加载后，阻断所有后续网络请求仍可通关。云机浏览器策略限制了 file 直接访问，未验证双击打开。使用手机时建议横屏使用在线试玩链接。
+这份文件在本地 HTTP 环境加载后，阻断所有后续网络请求仍可通关。云机浏览器策略限制了 file 直接访问，未验证双击打开。使用手机时建议横屏。
 
 1. 点左上「与碧桃交谈」，或直接点击紫衣的碧桃。接取，再交付。
 2. 按数字 3，或点底部第 3 个冰晶图标。消耗 14 点内力，冷却 4 秒。
@@ -69,6 +71,6 @@ Docs/Camera 包含新旧版同位置截图。改造方案与美术规范为原�
 - Unity 包含项目设置、场景、核心逻辑、立体角色、UI 图集和着色器。
 - Preview 包含 WebAssembly 桥接和浏览器视图。Checks 包含 C# 回归与浏览器点击测试。
 - Docs 包含改造方案、技术说明、验收记录及五张 UTF-8 CSV 清单。
-- Offline 为下载包附带的独立试玩文件，内含运行时及字体许可说明。Unity 工程使用的字体许可见 Assets/Resources/FontLicense.txt。
+- Offline 为随仓库附带的独立试玩文件，内含运行时及字体许可说明。Unity 工程使用的字体许可见 Assets/Resources/FontLicense.txt。
 
 新图、图集及角色为本项目的重制样稿。公开发行前需逐项核对原始素材、商标、音乐、字体和第三方组件的使用范围。
